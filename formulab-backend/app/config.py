@@ -15,8 +15,26 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:3000"
     from_email: str = "FormuLab <noreply@formulab.app>"
 
+    # --- IA ---
+    ai_model: str = "claude-sonnet-4-6"
+    ai_max_tokens: int = 3000
+
+    # --- Reglas del juego ---
+    daily_submission_limit: int = 5            # intervenciones (envíos a la IA) por estudiante y día
+    app_timezone: str = "America/Santiago"     # define cuándo "cambia el día"
+    unlock_medium_required: int = 5            # básicos aprobados para abrir Intermedio
+    unlock_hard_required: int = 6              # intermedios aprobados para abrir Avanzado
+    pass_score: int = 70                       # puntaje mínimo para considerar "aprobado"
+
+    # --- Cuenta de profesor creada por el seed ---
+    teacher_email: str = "mtanidab@gmail.com"
+    teacher_name: str = "Mitsuo Tanida"
+    teacher_password: str = "Formulab2026!"
+    reset_teacher_password: bool = False       # true => el seed vuelve a fijar la clave del profesor
+
     class Config:
         env_file = ".env"
+        extra = "ignore"
 
 
 settings = Settings()

@@ -1,0 +1,4184 @@
+[
+ {
+  "order_index": 1,
+  "title": "Panadería artesanal Pan Dorado",
+  "topic": "Mezcla de producción",
+  "description": "La panadería Pan Dorado elabora tres productos en su taller central: pan de molde, croissants y queques. Cada semana debe decidir cuántas docenas de cada producto elaborar, considerando que los insumos y el tiempo de trabajo son limitados. La masa se prepara en lotes, por lo que se pueden producir fracciones de docena.\n\nLa siguiente tabla muestra el consumo de recursos por docena y la utilidad que genera cada producto:\n\nPor limitaciones de mercado, la demanda semanal de pan de molde no supera las 400 docenas. Además, un contrato con una cadena de cafeterías obliga a entregar al menos 50 docenas de croissants por semana.\n\nEl dueño desea decidir el plan semanal de producción que maximice la utilidad total.",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "La panadería Pan Dorado elabora tres productos en su taller central: pan de molde, croissants y queques. Cada semana debe decidir cuántas docenas de cada producto elaborar, considerando que los insumos y el tiempo de trabajo son limitados. La masa se prepara en lotes, por lo que se pueden producir fracciones de docena."
+   },
+   {
+    "type": "p",
+    "text": "La siguiente tabla muestra el consumo de recursos por docena y la utilidad que genera cada producto:"
+   },
+   {
+    "type": "table",
+    "caption": "Consumo de recursos por docena y utilidad",
+    "headers": [
+     "Recurso",
+     "Pan de molde",
+     "Croissant",
+     "Queque",
+     "Disponible/semana"
+    ],
+    "rows": [
+     [
+      "Harina (kg)",
+      "1,2",
+      "0,9",
+      "1,5",
+      "900"
+     ],
+     [
+      "Mantequilla (kg)",
+      "0,1",
+      "0,5",
+      "0,4",
+      "250"
+     ],
+     [
+      "Horno (horas)",
+      "0,25",
+      "0,20",
+      "0,50",
+      "120"
+     ],
+     [
+      "Mano de obra (horas)",
+      "0,5",
+      "0,8",
+      "0,6",
+      "200"
+     ],
+     [
+      "Utilidad ($/docena)",
+      "3.000",
+      "6.500",
+      "7.000",
+      "—"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "Por limitaciones de mercado, la demanda semanal de pan de molde no supera las 400 docenas. Además, un contrato con una cadena de cafeterías obliga a entregar al menos 50 docenas de croissants por semana."
+   },
+   {
+    "type": "p",
+    "text": "El dueño desea decidir el plan semanal de producción que maximice la utilidad total."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Recurso",
+    "Pan de molde",
+    "Croissant",
+    "Queque",
+    "Disponible/semana"
+   ],
+   "rows": [
+    [
+     "Harina (kg)",
+     "1,2",
+     "0,9",
+     "1,5",
+     "900"
+    ],
+    [
+     "Mantequilla (kg)",
+     "0,1",
+     "0,5",
+     "0,4",
+     "250"
+    ],
+    [
+     "Horno (horas)",
+     "0,25",
+     "0,20",
+     "0,50",
+     "120"
+    ],
+    [
+     "Mano de obra (horas)",
+     "0,5",
+     "0,8",
+     "0,6",
+     "200"
+    ],
+    [
+     "Utilidad ($/docena)",
+     "3.000",
+     "6.500",
+     "7.000",
+     "—"
+    ]
+   ]
+  },
+  "domain": "production",
+  "type": "LP",
+  "difficulty": "easy",
+  "model_class": "PL",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: productos; recursos."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: x_{i} ≥ 0: docenas del producto i a producir en la semana."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Harina; Mantequilla; Horno; Mano de obra; Demanda máxima de pan; Contrato de croissants; No negatividad."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- i ∈ {1: pan de molde, 2: croissant, 3: queque}: productos.\n- r ∈ {harina, mantequilla, horno, mano de obra}: recursos.\nParámetros:\n- u_{i}: utilidad por docena del producto i (3.000; 6.500; 7.000).\n- a_{ri}: consumo del recurso r por docena de i (según tabla).\n- b_{r}: disponibilidad semanal del recurso r (900; 250; 120; 200).\n- Demanda máxima de pan: 400 docenas. Entrega mínima de croissants: 50 docenas.\nVariables de decisión:\n- x_{i} ≥ 0: docenas del producto i a producir en la semana.",
+   "objective": "max Z = 3.000 x_{1} + 6.500 x_{2} + 7.000 x_{3}",
+   "constraints": "R1. Harina: 1,2 x_{1} + 0,9 x_{2} + 1,5 x_{3} ≤ 900\nR2. Mantequilla: 0,1 x_{1} + 0,5 x_{2} + 0,4 x_{3} ≤ 250\nR3. Horno: 0,25 x_{1} + 0,20 x_{2} + 0,50 x_{3} ≤ 120\nR4. Mano de obra: 0,5 x_{1} + 0,8 x_{2} + 0,6 x_{3} ≤ 200\nR5. Demanda máxima de pan: x_{1} ≤ 400\nR6. Contrato de croissants: x_{2} ≥ 50\nR7. No negatividad: x_{1}, x_{2}, x_{3} ≥ 0",
+   "classification": "Programación Lineal (PL). Todas las variables son continuas (se aceptan fracciones de docena) y tanto la función objetivo como las restricciones son lineales.",
+   "notes": "Ejercicio base: identificar recursos escasos, coeficientes tecnológicos y límites de mercado."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 2,
+  "title": "Menú diario de un casino escolar",
+  "topic": "Problema de la dieta",
+  "description": "El casino de un colegio debe diseñar el menú diario de un estudiante al mínimo costo posible, cumpliendo los requerimientos nutricionales establecidos por la autoridad sanitaria. Se dispone de cinco alimentos, que se pueden servir en porciones fraccionarias de 100 g (100 ml en el caso de la leche).\n\nCada estudiante debe consumir diariamente al menos 2.000 kcal, 70 g de proteínas, 14 mg de hierro y 800 mg de calcio, y no más de 40 g de grasa. Por razones de aceptación, no se pueden servir más de 600 g (o ml) de un mismo alimento y se exige al menos 100 g de verduras mixtas.",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "El casino de un colegio debe diseñar el menú diario de un estudiante al mínimo costo posible, cumpliendo los requerimientos nutricionales establecidos por la autoridad sanitaria. Se dispone de cinco alimentos, que se pueden servir en porciones fraccionarias de 100 g (100 ml en el caso de la leche)."
+   },
+   {
+    "type": "table",
+    "caption": "Aporte por porción de 100 g (ml) y costo",
+    "headers": [
+     "Alimento",
+     "Costo ($)",
+     "Calorías (kcal)",
+     "Proteínas (g)",
+     "Hierro (mg)",
+     "Calcio (mg)",
+     "Grasa (g)"
+    ],
+    "rows": [
+     [
+      "Arroz",
+      "40",
+      "130",
+      "2,7",
+      "0,2",
+      "10",
+      "0,3"
+     ],
+     [
+      "Pollo",
+      "150",
+      "165",
+      "31",
+      "1,0",
+      "15",
+      "3,6"
+     ],
+     [
+      "Lentejas",
+      "70",
+      "116",
+      "9",
+      "3,3",
+      "19",
+      "0,4"
+     ],
+     [
+      "Verduras mixtas",
+      "60",
+      "35",
+      "2",
+      "1,0",
+      "40",
+      "0,2"
+     ],
+     [
+      "Leche",
+      "55",
+      "60",
+      "3,2",
+      "0,0",
+      "113",
+      "3,3"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "Cada estudiante debe consumir diariamente al menos 2.000 kcal, 70 g de proteínas, 14 mg de hierro y 800 mg de calcio, y no más de 40 g de grasa. Por razones de aceptación, no se pueden servir más de 600 g (o ml) de un mismo alimento y se exige al menos 100 g de verduras mixtas."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Alimento",
+    "Costo ($)",
+    "Calorías (kcal)",
+    "Proteínas (g)",
+    "Hierro (mg)",
+    "Calcio (mg)",
+    "Grasa (g)"
+   ],
+   "rows": [
+    [
+     "Arroz",
+     "40",
+     "130",
+     "2,7",
+     "0,2",
+     "10",
+     "0,3"
+    ],
+    [
+     "Pollo",
+     "150",
+     "165",
+     "31",
+     "1,0",
+     "15",
+     "3,6"
+    ],
+    [
+     "Lentejas",
+     "70",
+     "116",
+     "9",
+     "3,3",
+     "19",
+     "0,4"
+    ],
+    [
+     "Verduras mixtas",
+     "60",
+     "35",
+     "2",
+     "1,0",
+     "40",
+     "0,2"
+    ],
+    [
+     "Leche",
+     "55",
+     "60",
+     "3,2",
+     "0,0",
+     "113",
+     "3,3"
+    ]
+   ]
+  },
+  "domain": "generic",
+  "type": "LP",
+  "difficulty": "easy",
+  "model_class": "PL",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: alimentos; nutrientes."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: x_{i} ≥ 0: porciones de 100 g (ml) del alimento i servidas por estudiante al día."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Calorías; Proteínas; Hierro; Calcio; Grasa; Máximo por alimento; Mínimo de verduras; No negatividad."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- i ∈ {1: arroz, 2: pollo, 3: lentejas, 4: verduras, 5: leche}: alimentos.\n- n ∈ {calorías, proteínas, hierro, calcio, grasa}: nutrientes.\nParámetros:\n- c_{i}: costo por porción de 100 g del alimento i.\n- a_{ni}: aporte del nutriente n por porción de i.\n- Mínimos: 2.000; 70; 14; 800. Máximo de grasa: 40. Máximo por alimento: 6 porciones. Mínimo de verduras: 1 porción.\nVariables de decisión:\n- x_{i} ≥ 0: porciones de 100 g (ml) del alimento i servidas por estudiante al día.",
+   "objective": "min Z = 40 x_{1} + 150 x_{2} + 70 x_{3} + 60 x_{4} + 55 x_{5}",
+   "constraints": "R1. Calorías: 130 x_{1} + 165 x_{2} + 116 x_{3} + 35 x_{4} + 60 x_{5} ≥ 2.000\nR2. Proteínas: 2,7 x_{1} + 31 x_{2} + 9 x_{3} + 2 x_{4} + 3,2 x_{5} ≥ 70\nR3. Hierro: 0,2 x_{1} + 1,0 x_{2} + 3,3 x_{3} + 1,0 x_{4} ≥ 14\nR4. Calcio: 10 x_{1} + 15 x_{2} + 19 x_{3} + 40 x_{4} + 113 x_{5} ≥ 800\nR5. Grasa: 0,3 x_{1} + 3,6 x_{2} + 0,4 x_{3} + 0,2 x_{4} + 3,3 x_{5} ≤ 40\nR6. Máximo por alimento: x_{i} ≤ 6, para i = 1,…,5\nR7. Mínimo de verduras: x_{4} ≥ 1\nR8. No negatividad: x_{i} ≥ 0",
+   "classification": "Programación Lineal (PL). Las porciones son continuas y todas las relaciones (costo y aporte nutricional) son proporcionales a la cantidad servida.",
+   "notes": "Clásico modelo de minimización con restricciones ≥ (nutrientes mínimos) y una ≤ (límite de grasa)."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 3,
+  "title": "Mezcla de gasolinas en una refinería",
+  "topic": "Mezclas con requisito de calidad",
+  "description": "Una refinería produce dos tipos de gasolina, Regular y Premium, mezclando tres componentes disponibles en sus estanques: nafta ligera (A), reformado (B) y alquilato (C). Cada gasolina debe cumplir un octanaje mínimo y la mezcla se mide en barriles, que pueden fraccionarse.\n\nSe supone que el octanaje de una mezcla es el promedio ponderado por volumen de los octanajes de sus componentes. La refinería busca maximizar su utilidad (ingresos menos costo de componentes).",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Una refinería produce dos tipos de gasolina, Regular y Premium, mezclando tres componentes disponibles en sus estanques: nafta ligera (A), reformado (B) y alquilato (C). Cada gasolina debe cumplir un octanaje mínimo y la mezcla se mide en barriles, que pueden fraccionarse."
+   },
+   {
+    "type": "table",
+    "caption": "Componentes disponibles",
+    "headers": [
+     "Componente",
+     "Octanaje",
+     "Costo ($/barril)",
+     "Disponibilidad (barriles)"
+    ],
+    "rows": [
+     [
+      "A: nafta ligera",
+      "70",
+      "50",
+      "8.000"
+     ],
+     [
+      "B: reformado",
+      "90",
+      "65",
+      "6.000"
+     ],
+     [
+      "C: alquilato",
+      "100",
+      "80",
+      "5.000"
+     ]
+    ]
+   },
+   {
+    "type": "table",
+    "caption": "Productos finales",
+    "headers": [
+     "Gasolina",
+     "Octanaje mínimo",
+     "Precio de venta ($/barril)",
+     "Restricción de demanda"
+    ],
+    "rows": [
+     [
+      "Regular",
+      "85",
+      "72",
+      "Al menos 5.000 barriles"
+     ],
+     [
+      "Premium",
+      "95",
+      "90",
+      "A lo más 6.000 barriles"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "Se supone que el octanaje de una mezcla es el promedio ponderado por volumen de los octanajes de sus componentes. La refinería busca maximizar su utilidad (ingresos menos costo de componentes)."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Componente",
+    "Octanaje",
+    "Costo ($/barril)",
+    "Disponibilidad (barriles)"
+   ],
+   "rows": [
+    [
+     "A: nafta ligera",
+     "70",
+     "50",
+     "8.000"
+    ],
+    [
+     "B: reformado",
+     "90",
+     "65",
+     "6.000"
+    ],
+    [
+     "C: alquilato",
+     "100",
+     "80",
+     "5.000"
+    ]
+   ]
+  },
+  "domain": "energy",
+  "type": "LP",
+  "difficulty": "easy",
+  "model_class": "PL",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: componentes; gasolinas (Regular, Premium)."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: x_{ij} ≥ 0: barriles del componente i utilizados en la gasolina j."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Disponibilidad; Octanaje Regular; Octanaje Premium; Demanda Regular; Demanda Premium; No negatividad."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- i ∈ {A, B, C}: componentes.\n- j ∈ {R, P}: gasolinas (Regular, Premium).\nParámetros:\n- o_{i}: octanaje de i (70; 90; 100). c_{i}: costo (50; 65; 80). S_{i}: disponibilidad (8.000; 6.000; 5.000).\n- m_{j}: octanaje mínimo (85; 95). p_{j}: precio (72; 90).\nVariables de decisión:\n- x_{ij} ≥ 0: barriles del componente i utilizados en la gasolina j.",
+   "objective": "max Z = 22 x_{AR} + 7 x_{BR} − 8 x_{CR} + 40 x_{AP} + 25 x_{BP} + 10 x_{CP}   (precio − costo de cada componente)",
+   "constraints": "R1. Disponibilidad: Σ_{j} x_{ij} ≤ S_{i}, para cada i  (x_{AR}+x_{AP} ≤ 8.000; x_{BR}+x_{BP} ≤ 6.000; x_{CR}+x_{CP} ≤ 5.000)\nR2. Octanaje Regular: 70 x_{AR} + 90 x_{BR} + 100 x_{CR} ≥ 85 (x_{AR} + x_{BR} + x_{CR})  ⇔  −15 x_{AR} + 5 x_{BR} + 15 x_{CR} ≥ 0\nR3. Octanaje Premium: 70 x_{AP} + 90 x_{BP} + 100 x_{CP} ≥ 95 (x_{AP} + x_{BP} + x_{CP})  ⇔  −25 x_{AP} − 5 x_{BP} + 5 x_{CP} ≥ 0\nR4. Demanda Regular: x_{AR} + x_{BR} + x_{CR} ≥ 5.000\nR5. Demanda Premium: x_{AP} + x_{BP} + x_{CP} ≤ 6.000\nR6. No negatividad: x_{ij} ≥ 0",
+   "classification": "Programación Lineal (PL). Los barriles son divisibles y la condición de octanaje promedio, al multiplicar ambos lados por el volumen total, se convierte en una restricción lineal.",
+   "notes": "Punto clave: la restricción de calidad promedio se linealiza multiplicando por el volumen total de la mezcla."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 4,
+  "title": "Distribución de cemento desde tres plantas",
+  "topic": "Problema de transporte",
+  "description": "Una empresa cementera produce en tres plantas (P1, P2 y P3) y abastece a cuatro centros de distribución (C1 a C4). La producción semanal de las plantas es de 300, 400 y 500 toneladas, respectivamente, y la demanda de los centros es de 250, 350, 400 y 200 toneladas. Se debe despachar toda la producción.\n\nPor restricciones del camino, la ruta P2 → C3 admite un máximo de 150 toneladas por semana. Se desea minimizar el costo total de transporte.",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Una empresa cementera produce en tres plantas (P1, P2 y P3) y abastece a cuatro centros de distribución (C1 a C4). La producción semanal de las plantas es de 300, 400 y 500 toneladas, respectivamente, y la demanda de los centros es de 250, 350, 400 y 200 toneladas. Se debe despachar toda la producción."
+   },
+   {
+    "type": "table",
+    "caption": "Costo de transporte ($ por tonelada)",
+    "headers": [
+     "Planta",
+     "C1",
+     "C2",
+     "C3",
+     "C4"
+    ],
+    "rows": [
+     [
+      "P1",
+      "8",
+      "6",
+      "10",
+      "9"
+     ],
+     [
+      "P2",
+      "9",
+      "12",
+      "13",
+      "7"
+     ],
+     [
+      "P3",
+      "14",
+      "9",
+      "16",
+      "5"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "Por restricciones del camino, la ruta P2 → C3 admite un máximo de 150 toneladas por semana. Se desea minimizar el costo total de transporte."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Planta",
+    "C1",
+    "C2",
+    "C3",
+    "C4"
+   ],
+   "rows": [
+    [
+     "P1",
+     "8",
+     "6",
+     "10",
+     "9"
+    ],
+    [
+     "P2",
+     "9",
+     "12",
+     "13",
+     "7"
+    ],
+    [
+     "P3",
+     "14",
+     "9",
+     "16",
+     "5"
+    ]
+   ]
+  },
+  "domain": "logistics",
+  "type": "LP",
+  "difficulty": "easy",
+  "model_class": "PL",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: plantas; centros de distribución."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: x_{ij} ≥ 0: toneladas enviadas de la planta i al centro j."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Oferta (se despacha todo); Demanda; Capacidad de ruta; No negatividad."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- i ∈ {1,2,3}: plantas.\n- j ∈ {1,2,3,4}: centros de distribución.\nParámetros:\n- s_{i}: oferta de la planta i (300; 400; 500).\n- d_{j}: demanda del centro j (250; 350; 400; 200).\n- c_{ij}: costo unitario de transporte (tabla).\n- Capacidad de la ruta P2–C3: 150.\nVariables de decisión:\n- x_{ij} ≥ 0: toneladas enviadas de la planta i al centro j.",
+   "objective": "min Z = Σ_{i=1}^{3} Σ_{j=1}^{4} c_{ij} x_{ij}",
+   "constraints": "R1. Oferta (se despacha todo): Σ_{j} x_{ij} = s_{i}, para i = 1,2,3\nR2. Demanda: Σ_{i} x_{ij} = d_{j}, para j = 1,…,4\nR3. Capacidad de ruta: x_{23} ≤ 150\nR4. No negatividad: x_{ij} ≥ 0",
+   "classification": "Programación Lineal (PL) — modelo de transporte. Las cantidades transportadas son continuas (toneladas). La estructura de red hace que la solución óptima sea entera de forma natural, pero el modelo no requiere variables enteras.",
+   "notes": "Oferta total = 1.200 = demanda total, por lo que el problema está balanceado y ambas familias de restricciones son igualdades."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 5,
+  "title": "Asignación de operarios a máquinas",
+  "topic": "Problema de asignación",
+  "description": "Una planta metalmecánica dispone de cuatro operarios (O1 a O4) y cuatro máquinas (M1 a M4). Cada máquina debe ser atendida por exactamente un operario y cada operario atiende exactamente una máquina. El tiempo (en minutos) que demora cada operario en completar el lote asignado depende de su experiencia con cada máquina:\n\nPor razones de seguridad, el operario O3 no está certificado para operar la máquina M4. Se desea asignar los operarios minimizando el tiempo total.",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Una planta metalmecánica dispone de cuatro operarios (O1 a O4) y cuatro máquinas (M1 a M4). Cada máquina debe ser atendida por exactamente un operario y cada operario atiende exactamente una máquina. El tiempo (en minutos) que demora cada operario en completar el lote asignado depende de su experiencia con cada máquina:"
+   },
+   {
+    "type": "table",
+    "caption": "Tiempo de procesamiento (minutos)",
+    "headers": [
+     "Operario",
+     "M1",
+     "M2",
+     "M3",
+     "M4"
+    ],
+    "rows": [
+     [
+      "O1",
+      "14",
+      "5",
+      "8",
+      "7"
+     ],
+     [
+      "O2",
+      "2",
+      "12",
+      "6",
+      "5"
+     ],
+     [
+      "O3",
+      "7",
+      "8",
+      "3",
+      "9"
+     ],
+     [
+      "O4",
+      "2",
+      "4",
+      "6",
+      "10"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "Por razones de seguridad, el operario O3 no está certificado para operar la máquina M4. Se desea asignar los operarios minimizando el tiempo total."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Operario",
+    "M1",
+    "M2",
+    "M3",
+    "M4"
+   ],
+   "rows": [
+    [
+     "O1",
+     "14",
+     "5",
+     "8",
+     "7"
+    ],
+    [
+     "O2",
+     "2",
+     "12",
+     "6",
+     "5"
+    ],
+    [
+     "O3",
+     "7",
+     "8",
+     "3",
+     "9"
+    ],
+    [
+     "O4",
+     "2",
+     "4",
+     "6",
+     "10"
+    ]
+   ]
+  },
+  "domain": "production",
+  "type": "MIP",
+  "difficulty": "easy",
+  "model_class": "Binario",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: operarios; máquinas."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: x_{ij} ∈ {0,1}: vale 1 si el operario i se asigna a la máquina j; 0 en caso contrario."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Cada operario una máquina; Cada máquina un operario; Certificación; Naturaleza."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- i ∈ {1,…,4}: operarios.\n- j ∈ {1,…,4}: máquinas.\nParámetros:\n- t_{ij}: tiempo del operario i en la máquina j (tabla).\nVariables de decisión:\n- x_{ij} ∈ {0,1}: vale 1 si el operario i se asigna a la máquina j; 0 en caso contrario.",
+   "objective": "min Z = Σ_{i=1}^{4} Σ_{j=1}^{4} t_{ij} x_{ij}",
+   "constraints": "R1. Cada operario una máquina: Σ_{j} x_{ij} = 1, para i = 1,…,4\nR2. Cada máquina un operario: Σ_{i} x_{ij} = 1, para j = 1,…,4\nR3. Certificación: x_{34} = 0\nR4. Naturaleza: x_{ij} ∈ {0,1}",
+   "classification": "Programación Entera Binaria (0-1). Cada decisión es de tipo sí/no (asignar o no un operario a una máquina), por lo que las variables son binarias. Aunque la relajación lineal entrega soluciones enteras, el modelo se formula como binario.",
+   "notes": "Alternativa: eliminar la variable x_{34} del modelo, o asignarle un costo muy grande (M)."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 6,
+  "title": "Cartera de inversión de un fondo",
+  "topic": "Planificación financiera con riesgo",
+  "description": "Un fondo de inversión administra US$ 1.000.000 y puede distribuirlos entre cinco alternativas. Cada una tiene un retorno anual esperado y un índice de riesgo (escala de 1 a 10) conocidos. Los montos pueden dividirse libremente.\n\nLa política de inversión del fondo establece que: (i) a lo más 40 % del capital puede invertirse en una misma alternativa; (ii) al menos 20 % debe ir a bonos (gobierno más corporativos); (iii) la inversión en acciones (nacionales más internacionales) no puede superar el 50 %; (iv) el índice de riesgo promedio ponderado por monto del portafolio no puede exceder 5.\n\nSe busca maximizar el retorno anual esperado en dólares.",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Un fondo de inversión administra US$ 1.000.000 y puede distribuirlos entre cinco alternativas. Cada una tiene un retorno anual esperado y un índice de riesgo (escala de 1 a 10) conocidos. Los montos pueden dividirse libremente."
+   },
+   {
+    "type": "table",
+    "caption": "Alternativas de inversión",
+    "headers": [
+     "Alternativa",
+     "Retorno anual",
+     "Índice de riesgo"
+    ],
+    "rows": [
+     [
+      "1. Bonos del gobierno",
+      "4 %",
+      "1"
+     ],
+     [
+      "2. Bonos corporativos",
+      "6 %",
+      "3"
+     ],
+     [
+      "3. Acciones nacionales",
+      "9 %",
+      "6"
+     ],
+     [
+      "4. Acciones internacionales",
+      "11 %",
+      "8"
+     ],
+     [
+      "5. Fondo inmobiliario",
+      "8 %",
+      "5"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "La política de inversión del fondo establece que: (i) a lo más 40 % del capital puede invertirse en una misma alternativa; (ii) al menos 20 % debe ir a bonos (gobierno más corporativos); (iii) la inversión en acciones (nacionales más internacionales) no puede superar el 50 %; (iv) el índice de riesgo promedio ponderado por monto del portafolio no puede exceder 5."
+   },
+   {
+    "type": "p",
+    "text": "Se busca maximizar el retorno anual esperado en dólares."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Alternativa",
+    "Retorno anual",
+    "Índice de riesgo"
+   ],
+   "rows": [
+    [
+     "1. Bonos del gobierno",
+     "4 %",
+     "1"
+    ],
+    [
+     "2. Bonos corporativos",
+     "6 %",
+     "3"
+    ],
+    [
+     "3. Acciones nacionales",
+     "9 %",
+     "6"
+    ],
+    [
+     "4. Acciones internacionales",
+     "11 %",
+     "8"
+    ],
+    [
+     "5. Fondo inmobiliario",
+     "8 %",
+     "5"
+    ]
+   ]
+  },
+  "domain": "finance",
+  "type": "LP",
+  "difficulty": "easy",
+  "model_class": "PL",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: alternativas de inversión."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: x_{i} ≥ 0: monto (US$) invertido en la alternativa i."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Capital; Diversificación; Mínimo en bonos; Máximo en acciones; Riesgo promedio; No negatividad."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- i ∈ {1,…,5}: alternativas de inversión.\nParámetros:\n- r_{i}: retorno anual (0,04; 0,06; 0,09; 0,11; 0,08).\n- ρ_{i}: índice de riesgo (1; 3; 6; 8; 5).\n- K = 1.000.000: capital disponible.\nVariables de decisión:\n- x_{i} ≥ 0: monto (US$) invertido en la alternativa i.",
+   "objective": "max Z = 0,04 x_{1} + 0,06 x_{2} + 0,09 x_{3} + 0,11 x_{4} + 0,08 x_{5}",
+   "constraints": "R1. Capital: x_{1} + x_{2} + x_{3} + x_{4} + x_{5} = 1.000.000\nR2. Diversificación: x_{i} ≤ 400.000, para i = 1,…,5\nR3. Mínimo en bonos: x_{1} + x_{2} ≥ 200.000\nR4. Máximo en acciones: x_{3} + x_{4} ≤ 500.000\nR5. Riesgo promedio: 1 x_{1} + 3 x_{2} + 6 x_{3} + 8 x_{4} + 5 x_{5} ≤ 5 · 1.000.000\nR6. No negatividad: x_{i} ≥ 0",
+   "classification": "Programación Lineal (PL). Los montos de inversión son continuos y el retorno y el riesgo promedio ponderado son combinaciones lineales de los montos.",
+   "notes": "El riesgo promedio ponderado Σρ_i x_i / Σx_i ≤ 5 se linealiza usando que Σx_i = 1.000.000."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 7,
+  "title": "Selección de proyectos de inversión",
+  "topic": "Problema de la mochila con lógica",
+  "description": "El directorio de una empresa minera debe seleccionar entre ocho proyectos de inversión posibles. Cada proyecto es indivisible: se ejecuta completo o no se ejecuta. El presupuesto total disponible es de MMUS$ 90.\n\nExisten además las siguientes condiciones: los proyectos P3 y P4 son mutuamente excluyentes (usan el mismo terreno); el proyecto P5 solo puede ejecutarse si también se ejecuta el proyecto P2; y se deben ejecutar al menos tres proyectos para cumplir con compromisos regionales.\n\nEl objetivo es maximizar el valor presente neto total.",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "El directorio de una empresa minera debe seleccionar entre ocho proyectos de inversión posibles. Cada proyecto es indivisible: se ejecuta completo o no se ejecuta. El presupuesto total disponible es de MMUS$ 90."
+   },
+   {
+    "type": "table",
+    "caption": "Proyectos candidatos (MMUS$)",
+    "headers": [
+     "Proyecto",
+     "P1",
+     "P2",
+     "P3",
+     "P4",
+     "P5",
+     "P6",
+     "P7",
+     "P8"
+    ],
+    "rows": [
+     [
+      "Inversión",
+      "25",
+      "18",
+      "30",
+      "22",
+      "15",
+      "12",
+      "20",
+      "10"
+     ],
+     [
+      "VPN",
+      "40",
+      "28",
+      "45",
+      "35",
+      "20",
+      "22",
+      "30",
+      "14"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "Existen además las siguientes condiciones: los proyectos P3 y P4 son mutuamente excluyentes (usan el mismo terreno); el proyecto P5 solo puede ejecutarse si también se ejecuta el proyecto P2; y se deben ejecutar al menos tres proyectos para cumplir con compromisos regionales."
+   },
+   {
+    "type": "p",
+    "text": "El objetivo es maximizar el valor presente neto total."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Proyecto",
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8"
+   ],
+   "rows": [
+    [
+     "Inversión",
+     "25",
+     "18",
+     "30",
+     "22",
+     "15",
+     "12",
+     "20",
+     "10"
+    ],
+    [
+     "VPN",
+     "40",
+     "28",
+     "45",
+     "35",
+     "20",
+     "22",
+     "30",
+     "14"
+    ]
+   ]
+  },
+  "domain": "finance",
+  "type": "MIP",
+  "difficulty": "easy",
+  "model_class": "Binario",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: proyectos."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: y_{i} ∈ {0,1}: vale 1 si se ejecuta el proyecto i."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Presupuesto; Exclusión P3–P4; Precedencia P5 requiere P2; Mínimo de proyectos; Naturaleza."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- i ∈ {1,…,8}: proyectos.\nParámetros:\n- c_{i}: inversión requerida (25; 18; 30; 22; 15; 12; 20; 10).\n- v_{i}: VPN (40; 28; 45; 35; 20; 22; 30; 14).\n- B = 90: presupuesto.\nVariables de decisión:\n- y_{i} ∈ {0,1}: vale 1 si se ejecuta el proyecto i.",
+   "objective": "max Z = Σ_{i=1}^{8} v_{i} y_{i}",
+   "constraints": "R1. Presupuesto: Σ_{i} c_{i} y_{i} ≤ 90\nR2. Exclusión P3–P4: y_{3} + y_{4} ≤ 1\nR3. Precedencia P5 requiere P2: y_{5} ≤ y_{2}\nR4. Mínimo de proyectos: Σ_{i} y_{i} ≥ 3\nR5. Naturaleza: y_{i} ∈ {0,1}",
+   "classification": "Programación Entera Binaria (0-1) — tipo mochila. Cada proyecto se acepta o se rechaza completo; las condiciones lógicas (exclusión y precedencia) se expresan con desigualdades lineales sobre variables binarias.",
+   "notes": "Estas tres formas (≤ 1, y_a ≤ y_b, Σ ≥ k) son los bloques básicos de la lógica con variables binarias."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 8,
+  "title": "Dotación de un call center por turnos",
+  "topic": "Planificación de turnos",
+  "description": "Un call center atiende las 24 horas y divide el día en seis bloques de cuatro horas. Cada ejecutivo trabaja una jornada de ocho horas continuas, es decir, dos bloques consecutivos, y su turno puede iniciar al comienzo de cualquier bloque (el turno que parte en el bloque 6 termina en el bloque 1 del día siguiente). El patrón se repite todos los días.\n\nEl costo diario de un ejecutivo es de $ 40.000 si su turno comienza en los bloques 2, 3, 4 o 5, y de $ 50.000 si comienza en los bloques 6 o 1 (recargo nocturno).\n\nSe desea determinar cuántos ejecutivos iniciar en cada bloque para cubrir la demanda a mínimo costo.",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Un call center atiende las 24 horas y divide el día en seis bloques de cuatro horas. Cada ejecutivo trabaja una jornada de ocho horas continuas, es decir, dos bloques consecutivos, y su turno puede iniciar al comienzo de cualquier bloque (el turno que parte en el bloque 6 termina en el bloque 1 del día siguiente). El patrón se repite todos los días."
+   },
+   {
+    "type": "table",
+    "caption": "Ejecutivos requeridos por bloque",
+    "headers": [
+     "Bloque",
+     "1 (0-4 h)",
+     "2 (4-8 h)",
+     "3 (8-12 h)",
+     "4 (12-16 h)",
+     "5 (16-20 h)",
+     "6 (20-24 h)"
+    ],
+    "rows": [
+     [
+      "Mínimo de ejecutivos",
+      "6",
+      "10",
+      "25",
+      "20",
+      "30",
+      "12"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "El costo diario de un ejecutivo es de $ 40.000 si su turno comienza en los bloques 2, 3, 4 o 5, y de $ 50.000 si comienza en los bloques 6 o 1 (recargo nocturno)."
+   },
+   {
+    "type": "p",
+    "text": "Se desea determinar cuántos ejecutivos iniciar en cada bloque para cubrir la demanda a mínimo costo."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Bloque",
+    "1 (0-4 h)",
+    "2 (4-8 h)",
+    "3 (8-12 h)",
+    "4 (12-16 h)",
+    "5 (16-20 h)",
+    "6 (20-24 h)"
+   ],
+   "rows": [
+    [
+     "Mínimo de ejecutivos",
+     "6",
+     "10",
+     "25",
+     "20",
+     "30",
+     "12"
+    ]
+   ]
+  },
+  "domain": "generic",
+  "type": "MIP",
+  "difficulty": "easy",
+  "model_class": "PLE",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: el bloque anterior al 1 es el 6)."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: x_{k} ∈ ℤ⁺: número de ejecutivos que inician su turno en el bloque k."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Bloque 1; Bloque 2; Bloque 3; Bloque 4; Bloque 5; Bloque 6; Naturaleza."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- k ∈ {1,…,6}: bloques de inicio de turno (aritmética cíclica: el bloque anterior al 1 es el 6).\nParámetros:\n- d_{t}: ejecutivos requeridos en el bloque t (6; 10; 25; 20; 30; 12).\n- c_{k}: costo de un turno que inicia en k (c_{1} = c_{6} = 50.000; c_{2} = c_{3} = c_{4} = c_{5} = 40.000).\nVariables de decisión:\n- x_{k} ∈ ℤ⁺: número de ejecutivos que inician su turno en el bloque k.",
+   "objective": "min Z = 50.000 x_{1} + 40.000 (x_{2} + x_{3} + x_{4} + x_{5}) + 50.000 x_{6}",
+   "constraints": "R1. Bloque 1: x_{1} + x_{6} ≥ 6\nR2. Bloque 2: x_{2} + x_{1} ≥ 10\nR3. Bloque 3: x_{3} + x_{2} ≥ 25\nR4. Bloque 4: x_{4} + x_{3} ≥ 20\nR5. Bloque 5: x_{5} + x_{4} ≥ 30\nR6. Bloque 6: x_{6} + x_{5} ≥ 12\nR7. Naturaleza: x_{k} ≥ 0 y entero",
+   "classification": "Programación Lineal Entera (PLE) pura. Las variables representan cantidades de personas, que deben ser enteras. No hay variables continuas ni binarias.",
+   "notes": "En el bloque t están presentes quienes comenzaron en t (primer bloque de su turno) y en t−1 (segundo bloque)."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 9,
+  "title": "Corte de bobinas de papel",
+  "topic": "Problema de corte (patrones)",
+  "description": "Una papelera produce bobinas madre de 200 cm de ancho que luego corta en bobinas más angostas de 70, 50 y 30 cm. Tras estudiar las alternativas, el área de ingeniería definió ocho patrones de corte posibles, que indican cuántas bobinas de cada ancho se obtienen al cortar una bobina madre:\n\nLos pedidos de la semana son: 400 bobinas de 70 cm, 600 de 50 cm y 900 de 30 cm. Se puede producir más de lo pedido (el excedente se guarda como inventario), pero nunca menos. Cada bobina madre cortada con un patrón se corta completa con ese patrón.\n\nLa empresa quiere abastecer los pedidos usando la menor cantidad posible de bobinas madre.",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Una papelera produce bobinas madre de 200 cm de ancho que luego corta en bobinas más angostas de 70, 50 y 30 cm. Tras estudiar las alternativas, el área de ingeniería definió ocho patrones de corte posibles, que indican cuántas bobinas de cada ancho se obtienen al cortar una bobina madre:"
+   },
+   {
+    "type": "table",
+    "caption": "Patrones de corte (unidades obtenidas por bobina madre)",
+    "headers": [
+     "Ancho",
+     "P1",
+     "P2",
+     "P3",
+     "P4",
+     "P5",
+     "P6",
+     "P7",
+     "P8"
+    ],
+    "rows": [
+     [
+      "70 cm",
+      "2",
+      "2",
+      "1",
+      "0",
+      "0",
+      "1",
+      "0",
+      "1"
+     ],
+     [
+      "50 cm",
+      "1",
+      "0",
+      "2",
+      "4",
+      "2",
+      "0",
+      "0",
+      "1"
+     ],
+     [
+      "30 cm",
+      "0",
+      "2",
+      "1",
+      "0",
+      "3",
+      "4",
+      "6",
+      "2"
+     ],
+     [
+      "Desperdicio (cm)",
+      "10",
+      "0",
+      "0",
+      "0",
+      "10",
+      "10",
+      "20",
+      "20"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "Los pedidos de la semana son: 400 bobinas de 70 cm, 600 de 50 cm y 900 de 30 cm. Se puede producir más de lo pedido (el excedente se guarda como inventario), pero nunca menos. Cada bobina madre cortada con un patrón se corta completa con ese patrón."
+   },
+   {
+    "type": "p",
+    "text": "La empresa quiere abastecer los pedidos usando la menor cantidad posible de bobinas madre."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Ancho",
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6",
+    "P7",
+    "P8"
+   ],
+   "rows": [
+    [
+     "70 cm",
+     "2",
+     "2",
+     "1",
+     "0",
+     "0",
+     "1",
+     "0",
+     "1"
+    ],
+    [
+     "50 cm",
+     "1",
+     "0",
+     "2",
+     "4",
+     "2",
+     "0",
+     "0",
+     "1"
+    ],
+    [
+     "30 cm",
+     "0",
+     "2",
+     "1",
+     "0",
+     "3",
+     "4",
+     "6",
+     "2"
+    ],
+    [
+     "Desperdicio (cm)",
+     "10",
+     "0",
+     "0",
+     "0",
+     "10",
+     "10",
+     "20",
+     "20"
+    ]
+   ]
+  },
+  "domain": "production",
+  "type": "MIP",
+  "difficulty": "medium",
+  "model_class": "PLE",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: patrones; anchos de bobinas pedidas."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: x_{p} ∈ ℤ⁺: número de bobinas madre cortadas con el patrón p."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Pedido de 70 cm; Pedido de 50 cm; Pedido de 30 cm; Naturaleza."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- p ∈ {1,…,8}: patrones.\n- l ∈ {70, 50, 30}: anchos de bobinas pedidas.\nParámetros:\n- a_{lp}: unidades de ancho l que entrega el patrón p (tabla).\n- D_{l}: pedido del ancho l (400; 600; 900).\nVariables de decisión:\n- x_{p} ∈ ℤ⁺: número de bobinas madre cortadas con el patrón p.",
+   "objective": "min Z = Σ_{p=1}^{8} x_{p}",
+   "constraints": "R1. Pedido de 70 cm: 2 x_{1} + 2 x_{2} + x_{3} + x_{6} + x_{8} ≥ 400\nR2. Pedido de 50 cm: x_{1} + 2 x_{3} + 4 x_{4} + 2 x_{5} + x_{8} ≥ 600\nR3. Pedido de 30 cm: 2 x_{2} + x_{3} + 3 x_{5} + 4 x_{6} + 6 x_{7} + 2 x_{8} ≥ 900\nR4. Naturaleza: x_{p} ≥ 0 y entero",
+   "classification": "Programación Lineal Entera (PLE) pura. Se decide cuántas bobinas madre cortar con cada patrón; son unidades físicas indivisibles, por lo que las variables son enteras.",
+   "notes": "Variante: minimizar desperdicio total 10x_1+10x_5+10x_6+20x_7+20x_8; conviene comentar por qué no es equivalente a minimizar bobinas cuando se permite sobreproducción."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 10,
+  "title": "Plan de producción con horas extra e inventario",
+  "topic": "Planificación multiperíodo",
+  "description": "Una planta química elabora un solvente industrial y debe planificar su producción para los próximos cuatro meses. La producción se mide en toneladas, que son divisibles. En régimen normal la planta puede producir hasta 160 toneladas al mes con un costo de $ 20 por tonelada; con horas extra puede producir hasta 40 toneladas adicionales al mes a un costo de $ 28 por tonelada.\n\nEl inventario inicial es de 30 toneladas y el inventario al final del mes 4 debe ser de al menos 20 toneladas. Mantener inventario cuesta $ 2 por tonelada al final de cada mes. No se admiten pedidos pendientes: la demanda de cada mes debe satisfacerse con la producción del mes y el inventario disponible.\n\nSe busca el plan de producción de costo total mínimo.",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Una planta química elabora un solvente industrial y debe planificar su producción para los próximos cuatro meses. La producción se mide en toneladas, que son divisibles. En régimen normal la planta puede producir hasta 160 toneladas al mes con un costo de $ 20 por tonelada; con horas extra puede producir hasta 40 toneladas adicionales al mes a un costo de $ 28 por tonelada."
+   },
+   {
+    "type": "table",
+    "caption": "Demanda mensual (toneladas)",
+    "headers": [
+     "Mes",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "rows": [
+     [
+      "Demanda",
+      "120",
+      "180",
+      "220",
+      "150"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "El inventario inicial es de 30 toneladas y el inventario al final del mes 4 debe ser de al menos 20 toneladas. Mantener inventario cuesta $ 2 por tonelada al final de cada mes. No se admiten pedidos pendientes: la demanda de cada mes debe satisfacerse con la producción del mes y el inventario disponible."
+   },
+   {
+    "type": "p",
+    "text": "Se busca el plan de producción de costo total mínimo."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Mes",
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "rows": [
+    [
+     "Demanda",
+     "120",
+     "180",
+     "220",
+     "150"
+    ]
+   ]
+  },
+  "domain": "inventory",
+  "type": "LP",
+  "difficulty": "medium",
+  "model_class": "PL",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: meses."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: R_{t} ≥ 0: toneladas producidas en régimen normal en el mes t.  |  O_{t} ≥ 0: toneladas producidas en horas extra en el mes t.  |  I_{t} ≥ 0: inventario al final del mes t."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Balance de inventario; Capacidad normal; Capacidad extra; Inventario final; No negatividad."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- t ∈ {1,2,3,4}: meses.\nParámetros:\n- D_{t}: demanda (120; 180; 220; 150).\n- Capacidades: normal 160, extra 40. Costos: 20, 28 y 2 (inventario).\n- I_{0} = 30; inventario final mínimo 20.\nVariables de decisión:\n- R_{t} ≥ 0: toneladas producidas en régimen normal en el mes t.\n- O_{t} ≥ 0: toneladas producidas en horas extra en el mes t.\n- I_{t} ≥ 0: inventario al final del mes t.",
+   "objective": "min Z = Σ_{t=1}^{4} (20 R_{t} + 28 O_{t} + 2 I_{t})",
+   "constraints": "R1. Balance de inventario: I_{t−1} + R_{t} + O_{t} − D_{t} = I_{t}, para t = 1,…,4  (con I_{0} = 30)\nR2. Capacidad normal: R_{t} ≤ 160, para todo t\nR3. Capacidad extra: O_{t} ≤ 40, para todo t\nR4. Inventario final: I_{4} ≥ 20\nR5. No negatividad: R_{t}, O_{t}, I_{t} ≥ 0",
+   "classification": "Programación Lineal (PL). Producción e inventario son cantidades continuas (toneladas) con relaciones lineales de balance.",
+   "notes": "La no negatividad de I_t impide pedidos pendientes. Es el esquema básico de balance de inventario que se reutiliza en los ejercicios 14 y 23."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 11,
+  "title": "Bodegas de una cadena de retail",
+  "topic": "Localización de instalaciones con capacidad",
+  "description": "Una cadena de retail evalúa abrir hasta cuatro bodegas (B1 a B4) para abastecer a cinco tiendas (T1 a T5). Abrir y operar una bodega implica un costo fijo mensual y una capacidad máxima de despacho. Las tiendas deben recibir toda su demanda mensual, que puede provenir de más de una bodega.\n\nPor limitaciones de gestión, la empresa no puede abrir más de tres bodegas. Se busca minimizar el costo total mensual (costos fijos más costos de despacho).",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Una cadena de retail evalúa abrir hasta cuatro bodegas (B1 a B4) para abastecer a cinco tiendas (T1 a T5). Abrir y operar una bodega implica un costo fijo mensual y una capacidad máxima de despacho. Las tiendas deben recibir toda su demanda mensual, que puede provenir de más de una bodega."
+   },
+   {
+    "type": "table",
+    "caption": "Bodegas candidatas",
+    "headers": [
+     "Bodega",
+     "Costo fijo ($ miles/mes)",
+     "Capacidad (unidades/mes)"
+    ],
+    "rows": [
+     [
+      "B1",
+      "120",
+      "200"
+     ],
+     [
+      "B2",
+      "100",
+      "150"
+     ],
+     [
+      "B3",
+      "140",
+      "250"
+     ],
+     [
+      "B4",
+      "90",
+      "120"
+     ]
+    ]
+   },
+   {
+    "type": "table",
+    "caption": "Demanda de las tiendas (unidades/mes)",
+    "headers": [
+     "Tienda",
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5"
+    ],
+    "rows": [
+     [
+      "Demanda",
+      "60",
+      "80",
+      "70",
+      "50",
+      "90"
+     ]
+    ]
+   },
+   {
+    "type": "table",
+    "caption": "Costo de despacho ($ miles por unidad)",
+    "headers": [
+     "Bodega",
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5"
+    ],
+    "rows": [
+     [
+      "B1",
+      "4",
+      "6",
+      "9",
+      "5",
+      "7"
+     ],
+     [
+      "B2",
+      "6",
+      "4",
+      "3",
+      "8",
+      "5"
+     ],
+     [
+      "B3",
+      "5",
+      "7",
+      "4",
+      "6",
+      "3"
+     ],
+     [
+      "B4",
+      "8",
+      "5",
+      "6",
+      "4",
+      "6"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "Por limitaciones de gestión, la empresa no puede abrir más de tres bodegas. Se busca minimizar el costo total mensual (costos fijos más costos de despacho)."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Bodega",
+    "Costo fijo ($ miles/mes)",
+    "Capacidad (unidades/mes)"
+   ],
+   "rows": [
+    [
+     "B1",
+     "120",
+     "200"
+    ],
+    [
+     "B2",
+     "100",
+     "150"
+    ],
+    [
+     "B3",
+     "140",
+     "250"
+    ],
+    [
+     "B4",
+     "90",
+     "120"
+    ]
+   ]
+  },
+  "domain": "logistics",
+  "type": "MIP",
+  "difficulty": "medium",
+  "model_class": "PLM",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: bodegas candidatas; tiendas."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: y_{i} ∈ {0,1}: vale 1 si se abre la bodega i.  |  x_{ij} ≥ 0: unidades enviadas desde la bodega i a la tienda j."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Demanda; Capacidad y apertura; Máximo de bodegas; Naturaleza."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- i ∈ {1,…,4}: bodegas candidatas.\n- j ∈ {1,…,5}: tiendas.\nParámetros:\n- f_{i}: costo fijo (120; 100; 140; 90).\n- K_{i}: capacidad (200; 150; 250; 120).\n- d_{j}: demanda (60; 80; 70; 50; 90).\n- c_{ij}: costo de despacho (tabla).\nVariables de decisión:\n- y_{i} ∈ {0,1}: vale 1 si se abre la bodega i.\n- x_{ij} ≥ 0: unidades enviadas desde la bodega i a la tienda j.",
+   "objective": "min Z = Σ_{i} f_{i} y_{i} + Σ_{i} Σ_{j} c_{ij} x_{ij}",
+   "constraints": "R1. Demanda: Σ_{i} x_{ij} = d_{j}, para cada j\nR2. Capacidad y apertura: Σ_{j} x_{ij} ≤ K_{i} y_{i}, para cada i\nR3. Máximo de bodegas: Σ_{i} y_{i} ≤ 3\nR4. Naturaleza: y_{i} ∈ {0,1}; x_{ij} ≥ 0",
+   "classification": "Programación Lineal Mixta (PLM). Combina decisiones discretas (abrir o no una bodega: variables binarias) con decisiones continuas (unidades despachadas).",
+   "notes": "La restricción Σ_j x_ij ≤ K_i y_i cumple dos roles: limita la capacidad y prohíbe despachar desde una bodega cerrada (y_i = 0)."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 12,
+  "title": "Lotes mínimos y costos de preparación",
+  "topic": "Costo fijo y lote mínimo",
+  "description": "Una planta de alimentos procesa tres productos (A, B y C) en una única línea que dispone de 160 horas por semana. Producir un producto exige primero preparar la línea (limpieza y ajuste), lo que consume horas de línea y genera un costo fijo, sin importar la cantidad producida. Las cantidades se miden en toneladas y son divisibles.\n\nPor razones de eficiencia, si un producto se elabora en la semana, el lote mínimo es de 20 toneladas. La utilidad indicada no incluye los costos de preparación.\n\nSe desea decidir qué productos elaborar y en qué cantidad para maximizar la utilidad neta de la semana (utilidad menos costos de preparación).",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Una planta de alimentos procesa tres productos (A, B y C) en una única línea que dispone de 160 horas por semana. Producir un producto exige primero preparar la línea (limpieza y ajuste), lo que consume horas de línea y genera un costo fijo, sin importar la cantidad producida. Las cantidades se miden en toneladas y son divisibles."
+   },
+   {
+    "type": "table",
+    "caption": "Parámetros de los productos",
+    "headers": [
+     "Producto",
+     "Utilidad ($ miles/ton)",
+     "Horas de línea/ton",
+     "Costo de preparación ($ miles)",
+     "Horas de preparación",
+     "Demanda máxima (ton)"
+    ],
+    "rows": [
+     [
+      "A",
+      "40",
+      "0,5",
+      "300",
+      "4",
+      "200"
+     ],
+     [
+      "B",
+      "55",
+      "0,8",
+      "400",
+      "6",
+      "120"
+     ],
+     [
+      "C",
+      "30",
+      "0,4",
+      "200",
+      "3",
+      "250"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "Por razones de eficiencia, si un producto se elabora en la semana, el lote mínimo es de 20 toneladas. La utilidad indicada no incluye los costos de preparación."
+   },
+   {
+    "type": "p",
+    "text": "Se desea decidir qué productos elaborar y en qué cantidad para maximizar la utilidad neta de la semana (utilidad menos costos de preparación)."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Producto",
+    "Utilidad ($ miles/ton)",
+    "Horas de línea/ton",
+    "Costo de preparación ($ miles)",
+    "Horas de preparación",
+    "Demanda máxima (ton)"
+   ],
+   "rows": [
+    [
+     "A",
+     "40",
+     "0,5",
+     "300",
+     "4",
+     "200"
+    ],
+    [
+     "B",
+     "55",
+     "0,8",
+     "400",
+     "6",
+     "120"
+    ],
+    [
+     "C",
+     "30",
+     "0,4",
+     "200",
+     "3",
+     "250"
+    ]
+   ]
+  },
+  "domain": "production",
+  "type": "MIP",
+  "difficulty": "medium",
+  "model_class": "PLM",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: productos."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: x_{i} ≥ 0: toneladas producidas del producto i.  |  y_{i} ∈ {0,1}: vale 1 si se prepara la línea para el producto i."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Horas de línea; Demanda y activación; Lote mínimo; Naturaleza."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- i ∈ {A, B, C}: productos.\nParámetros:\n- u_{i}: utilidad por tonelada (40; 55; 30).\n- a_{i}: horas de línea por tonelada (0,5; 0,8; 0,4).\n- k_{i}: costo de preparación (300; 400; 200). s_{i}: horas de preparación (4; 6; 3).\n- D_{i}: demanda máxima (200; 120; 250). H = 160 horas. L = 20 ton (lote mínimo).\nVariables de decisión:\n- x_{i} ≥ 0: toneladas producidas del producto i.\n- y_{i} ∈ {0,1}: vale 1 si se prepara la línea para el producto i.",
+   "objective": "max Z = Σ_{i} (u_{i} x_{i} − k_{i} y_{i})",
+   "constraints": "R1. Horas de línea: Σ_{i} (a_{i} x_{i} + s_{i} y_{i}) ≤ 160\nR2. Demanda y activación: x_{i} ≤ D_{i} y_{i}, para cada i\nR3. Lote mínimo: x_{i} ≥ 20 y_{i}, para cada i\nR4. Naturaleza: x_{i} ≥ 0; y_{i} ∈ {0,1}",
+   "classification": "Programación Lineal Mixta (PLM). Las toneladas son continuas, pero existe un costo fijo y un lote mínimo que dependen de la decisión binaria de producir o no.",
+   "notes": "El par x_i ≤ D_i y_i  y  x_i ≥ L y_i fuerza la condición: x_i = 0 o  L ≤ x_i ≤ D_i."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 13,
+  "title": "Cobertura de centros de salud",
+  "topic": "Cobertura de conjuntos",
+  "description": "El servicio de salud de una provincia quiere instalar centros de atención primaria para cubrir a seis comunas. Se han identificado cinco sitios candidatos (S1 a S5). Una comuna queda cubierta por un sitio si este se encuentra a menos de 15 minutos de su centro urbano. La cobertura posible y el costo de instalación son:\n\nToda comuna debe quedar cubierta por al menos un centro. Además, la comuna 4, donde se ubica el hospital base, es de alto riesgo y debe estar cubierta por al menos dos centros distintos.\n\nSe desea minimizar el costo total de instalación.",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "El servicio de salud de una provincia quiere instalar centros de atención primaria para cubrir a seis comunas. Se han identificado cinco sitios candidatos (S1 a S5). Una comuna queda cubierta por un sitio si este se encuentra a menos de 15 minutos de su centro urbano. La cobertura posible y el costo de instalación son:"
+   },
+   {
+    "type": "table",
+    "caption": "Comunas cubiertas por cada sitio y costo de instalación",
+    "headers": [
+     "Sitio",
+     "Comunas que cubre",
+     "Costo (MM$)"
+    ],
+    "rows": [
+     [
+      "S1",
+      "1, 2, 3",
+      "8"
+     ],
+     [
+      "S2",
+      "2, 4",
+      "6"
+     ],
+     [
+      "S3",
+      "3, 4, 5",
+      "9"
+     ],
+     [
+      "S4",
+      "1, 5, 6",
+      "7"
+     ],
+     [
+      "S5",
+      "4, 6",
+      "5"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "Toda comuna debe quedar cubierta por al menos un centro. Además, la comuna 4, donde se ubica el hospital base, es de alto riesgo y debe estar cubierta por al menos dos centros distintos."
+   },
+   {
+    "type": "p",
+    "text": "Se desea minimizar el costo total de instalación."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Sitio",
+    "Comunas que cubre",
+    "Costo (MM$)"
+   ],
+   "rows": [
+    [
+     "S1",
+     "1, 2, 3",
+     "8"
+    ],
+    [
+     "S2",
+     "2, 4",
+     "6"
+    ],
+    [
+     "S3",
+     "3, 4, 5",
+     "9"
+    ],
+    [
+     "S4",
+     "1, 5, 6",
+     "7"
+    ],
+    [
+     "S5",
+     "4, 6",
+     "5"
+    ]
+   ]
+  },
+  "domain": "generic",
+  "type": "MIP",
+  "difficulty": "medium",
+  "model_class": "Binario",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: sitios candidatos; comunas; N_{1} = {1,4}; N_{2} = {1,2}; N_{3} = {1,3}; N_{4} = {2,3,5}; N_{5} = {3,4}; N_{6} = {4,5}."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: y_{j} ∈ {0,1}: vale 1 si se instala un centro en el sitio j."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Comuna 1; Comuna 2; Comuna 3; Comuna 4 (doble cobertura); Comuna 5; Comuna 6; Naturaleza."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- j ∈ {1,…,5}: sitios candidatos.\n- i ∈ {1,…,6}: comunas.\n- N_{i}: conjunto de sitios que cubren la comuna i: N_{1} = {1,4}; N_{2} = {1,2}; N_{3} = {1,3}; N_{4} = {2,3,5}; N_{5} = {3,4}; N_{6} = {4,5}.\nParámetros:\n- c_{j}: costo de instalación (8; 6; 9; 7; 5).\nVariables de decisión:\n- y_{j} ∈ {0,1}: vale 1 si se instala un centro en el sitio j.",
+   "objective": "min Z = 8 y_{1} + 6 y_{2} + 9 y_{3} + 7 y_{4} + 5 y_{5}",
+   "constraints": "R1. Comuna 1: y_{1} + y_{4} ≥ 1\nR2. Comuna 2: y_{1} + y_{2} ≥ 1\nR3. Comuna 3: y_{1} + y_{3} ≥ 1\nR4. Comuna 4 (doble cobertura): y_{2} + y_{3} + y_{5} ≥ 2\nR5. Comuna 5: y_{3} + y_{4} ≥ 1\nR6. Comuna 6: y_{4} + y_{5} ≥ 1\nR7. Naturaleza: y_{j} ∈ {0,1}",
+   "classification": "Programación Entera Binaria (0-1) — cobertura de conjuntos. La decisión por sitio es instalar o no instalar. No existen variables continuas.",
+   "notes": "Forma general: Σ_{j∈N(i)} y_j ≥ r_i, con r_i = 1 salvo r_4 = 2."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 14,
+  "title": "Plan agregado con contratación y despidos",
+  "topic": "Planificación agregada de la fuerza laboral",
+  "description": "Una fábrica de electrodomésticos debe planificar su fuerza laboral y producción para los próximos cuatro meses. Cada trabajador (medido en equivalentes de jornada completa, EJC, que pueden ser fraccionarios por contratos part-time) produce 20 unidades al mes en jornada normal. La empresa puede además usar horas extra, equivalentes a hasta un 25 % adicional de la jornada de cada trabajador, con un costo 50 % mayor al salario normal.\n\nNo se permiten pedidos pendientes. Los cambios de fuerza laboral se hacen al inicio de cada mes. Se desea minimizar el costo total del plan (salarios, horas extra, contratación, despidos e inventario).",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Una fábrica de electrodomésticos debe planificar su fuerza laboral y producción para los próximos cuatro meses. Cada trabajador (medido en equivalentes de jornada completa, EJC, que pueden ser fraccionarios por contratos part-time) produce 20 unidades al mes en jornada normal. La empresa puede además usar horas extra, equivalentes a hasta un 25 % adicional de la jornada de cada trabajador, con un costo 50 % mayor al salario normal."
+   },
+   {
+    "type": "table",
+    "caption": "Demanda mensual (unidades)",
+    "headers": [
+     "Mes",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "rows": [
+     [
+      "Demanda",
+      "900",
+      "1.000",
+      "1.300",
+      "1.100"
+     ]
+    ]
+   },
+   {
+    "type": "table",
+    "caption": "Costos y condiciones iniciales",
+    "headers": [
+     "Concepto",
+     "Valor"
+    ],
+    "rows": [
+     [
+      "Fuerza laboral inicial",
+      "40 EJC"
+     ],
+     [
+      "Salario normal",
+      "$ 1.800 por EJC al mes"
+     ],
+     [
+      "Costo de contratar",
+      "$ 1.500 por EJC"
+     ],
+     [
+      "Costo de despedir",
+      "$ 2.000 por EJC"
+     ],
+     [
+      "Costo de mantener inventario",
+      "$ 5 por unidad al mes"
+     ],
+     [
+      "Inventario inicial / final mínimo",
+      "100 / 50 unidades"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "No se permiten pedidos pendientes. Los cambios de fuerza laboral se hacen al inicio de cada mes. Se desea minimizar el costo total del plan (salarios, horas extra, contratación, despidos e inventario)."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Mes",
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "rows": [
+    [
+     "Demanda",
+     "900",
+     "1.000",
+     "1.300",
+     "1.100"
+    ]
+   ]
+  },
+  "domain": "production",
+  "type": "LP",
+  "difficulty": "medium",
+  "model_class": "PL",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: meses."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: W_{t} ≥ 0: fuerza laboral (EJC) durante el mes t.  |  H_{t} ≥ 0, F_{t} ≥ 0: EJC contratados y despedidos al inicio del mes t.  |  O_{t} ≥ 0: EJC-equivalentes en horas extra durante el mes t.  |  P_{t} ≥ 0: unidades producidas en el mes t.  |  I_{t} ≥ 0: inventario al final del mes t."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Dinámica de la fuerza laboral; Producción; Límite de horas extra; Balance de inventario; Inventario final; No negatividad."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- t ∈ {1,2,3,4}: meses.\nParámetros:\n- D_{t}: demanda (900; 1.000; 1.300; 1.100).\n- q = 20 unidades/EJC·mes. W_{0} = 40. I_{0} = 100; I_{4} mínimo = 50.\n- Costos: salario 1.800; extra 2.700 (= 1,5·1.800); contratar 1.500; despedir 2.000; inventario 5.\nVariables de decisión:\n- W_{t} ≥ 0: fuerza laboral (EJC) durante el mes t.\n- H_{t} ≥ 0, F_{t} ≥ 0: EJC contratados y despedidos al inicio del mes t.\n- O_{t} ≥ 0: EJC-equivalentes en horas extra durante el mes t.\n- P_{t} ≥ 0: unidades producidas en el mes t.\n- I_{t} ≥ 0: inventario al final del mes t.",
+   "objective": "min Z = Σ_{t=1}^{4} (1.800 W_{t} + 2.700 O_{t} + 1.500 H_{t} + 2.000 F_{t} + 5 I_{t})",
+   "constraints": "R1. Dinámica de la fuerza laboral: W_{t} = W_{t−1} + H_{t} − F_{t}, para t = 1,…,4  (W_{0} = 40)\nR2. Producción: P_{t} = 20 (W_{t} + O_{t})\nR3. Límite de horas extra: O_{t} ≤ 0,25 W_{t}\nR4. Balance de inventario: I_{t} = I_{t−1} + P_{t} − D_{t}  (I_{0} = 100)\nR5. Inventario final: I_{4} ≥ 50\nR6. No negatividad: W_{t}, H_{t}, F_{t}, O_{t}, P_{t}, I_{t} ≥ 0",
+   "classification": "Programación Lineal (PL). Al medir la fuerza laboral en EJC fraccionables, todas las variables son continuas y las relaciones son lineales. (Si se exigiera un número entero de personas, el modelo pasaría a PLE.)",
+   "notes": "Ejercicio para discutir la relajación continua: cuándo es aceptable aproximar personas por EJC."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 15,
+  "title": "Red de distribución con transbordo",
+  "topic": "Flujo en redes con nodos de transbordo",
+  "description": "Una exportadora frutícola tiene dos plantas (A y B) que envían su producción a tres clientes (C1, C2 y C3), ya sea directamente o a través de dos puertos de transbordo (T1 y T2). Las plantas producen 400 y 300 toneladas por semana, y los clientes demandan 200, 250 y 250 toneladas, respectivamente. Los puertos no producen ni consumen carga: todo lo que entra debe salir.\n\nPor limitaciones de infraestructura, el puerto T1 puede manejar como máximo 450 toneladas por semana y el puerto T2 un máximo de 400. Se debe minimizar el costo total de transporte.",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Una exportadora frutícola tiene dos plantas (A y B) que envían su producción a tres clientes (C1, C2 y C3), ya sea directamente o a través de dos puertos de transbordo (T1 y T2). Las plantas producen 400 y 300 toneladas por semana, y los clientes demandan 200, 250 y 250 toneladas, respectivamente. Los puertos no producen ni consumen carga: todo lo que entra debe salir."
+   },
+   {
+    "type": "table",
+    "caption": "Rutas disponibles y costo de transporte ($ por tonelada)",
+    "headers": [
+     "Desde",
+     "Hacia",
+     "Costo",
+     "Desde",
+     "Hacia",
+     "Costo"
+    ],
+    "rows": [
+     [
+      "A",
+      "T1",
+      "4",
+      "T1",
+      "C2",
+      "5"
+     ],
+     [
+      "A",
+      "T2",
+      "6",
+      "T1",
+      "C3",
+      "7"
+     ],
+     [
+      "B",
+      "T1",
+      "5",
+      "T2",
+      "C1",
+      "6"
+     ],
+     [
+      "B",
+      "T2",
+      "3",
+      "T2",
+      "C2",
+      "2"
+     ],
+     [
+      "A",
+      "C1 (directo)",
+      "12",
+      "T2",
+      "C3",
+      "4"
+     ],
+     [
+      "T1",
+      "C1",
+      "3",
+      "",
+      "",
+      ""
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "Por limitaciones de infraestructura, el puerto T1 puede manejar como máximo 450 toneladas por semana y el puerto T2 un máximo de 400. Se debe minimizar el costo total de transporte."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Desde",
+    "Hacia",
+    "Costo",
+    "Desde",
+    "Hacia",
+    "Costo"
+   ],
+   "rows": [
+    [
+     "A",
+     "T1",
+     "4",
+     "T1",
+     "C2",
+     "5"
+    ],
+    [
+     "A",
+     "T2",
+     "6",
+     "T1",
+     "C3",
+     "7"
+    ],
+    [
+     "B",
+     "T1",
+     "5",
+     "T2",
+     "C1",
+     "6"
+    ],
+    [
+     "B",
+     "T2",
+     "3",
+     "T2",
+     "C2",
+     "2"
+    ],
+    [
+     "A",
+     "C1 (directo)",
+     "12",
+     "T2",
+     "C3",
+     "4"
+    ],
+    [
+     "T1",
+     "C1",
+     "3",
+     "",
+     "",
+     ""
+    ]
+   ]
+  },
+  "domain": "logistics",
+  "type": "LP",
+  "difficulty": "medium",
+  "model_class": "PL",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: nodos; conjunto de arcos (rutas) de la tabla (11 arcos)."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: x_{ij} ≥ 0: toneladas enviadas por el arco (i,j) ∈ R."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Oferta planta A; Oferta planta B; Conservación en T1; Conservación en T2; Demanda C1; Demanda C2; Demanda C3; Capacidad de T1; Capacidad de T2; No negatividad."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- N = {A, B, T1, T2, C1, C2, C3}: nodos.\n- R: conjunto de arcos (rutas) de la tabla (11 arcos).\nParámetros:\n- s_{A} = 400, s_{B} = 300; d_{C1} = 200, d_{C2} = 250, d_{C3} = 250.\n- c_{ij}: costo por tonelada del arco (i,j).\n- Capacidad de manejo: 450 en T1 y 400 en T2.\nVariables de decisión:\n- x_{ij} ≥ 0: toneladas enviadas por el arco (i,j) ∈ R.",
+   "objective": "min Z = Σ_{(i,j)∈R} c_{ij} x_{ij}  =  4 x_{AT1} + 6 x_{AT2} + 5 x_{BT1} + 3 x_{BT2} + 12 x_{AC1} + 3 x_{T1C1} + 5 x_{T1C2} + 7 x_{T1C3} + 6 x_{T2C1} + 2 x_{T2C2} + 4 x_{T2C3}",
+   "constraints": "R1. Oferta planta A: x_{AT1} + x_{AT2} + x_{AC1} = 400\nR2. Oferta planta B: x_{BT1} + x_{BT2} = 300\nR3. Conservación en T1: x_{AT1} + x_{BT1} = x_{T1C1} + x_{T1C2} + x_{T1C3}\nR4. Conservación en T2: x_{AT2} + x_{BT2} = x_{T2C1} + x_{T2C2} + x_{T2C3}\nR5. Demanda C1: x_{AC1} + x_{T1C1} + x_{T2C1} = 200\nR6. Demanda C2: x_{T1C2} + x_{T2C2} = 250\nR7. Demanda C3: x_{T1C3} + x_{T2C3} = 250\nR8. Capacidad de T1: x_{AT1} + x_{BT1} ≤ 450\nR9. Capacidad de T2: x_{AT2} + x_{BT2} ≤ 400\nR10. No negatividad: x_{ij} ≥ 0",
+   "classification": "Programación Lineal (PL) — flujo de costo mínimo con transbordo. Las toneladas son continuas y las restricciones son balances de flujo lineales. La estructura de red garantiza soluciones enteras sin imponerlas.",
+   "notes": "Regla general de conservación: (flujo que sale) − (flujo que entra) = oferta neta del nodo (positiva en orígenes, negativa en destinos, cero en transbordos)."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 16,
+  "title": "Ruta con límite de peajes",
+  "topic": "Ruta más corta con restricción de recursos",
+  "description": "Una empresa de transporte debe enviar un camión desde el nodo 1 (puerto) hasta el nodo 7 (centro de distribución) a través de una red vial. Cada tramo tiene una distancia (en km) y un costo de peaje (en miles de pesos):\n\nLa empresa ha fijado un presupuesto máximo de 5 (miles de pesos) en peajes para este viaje. Se desea encontrar el camino de menor distancia total que respete ese presupuesto.",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Una empresa de transporte debe enviar un camión desde el nodo 1 (puerto) hasta el nodo 7 (centro de distribución) a través de una red vial. Cada tramo tiene una distancia (en km) y un costo de peaje (en miles de pesos):"
+   },
+   {
+    "type": "table",
+    "caption": "Tramos de la red",
+    "headers": [
+     "Tramo",
+     "Distancia (km)",
+     "Peaje",
+     "Tramo",
+     "Distancia (km)",
+     "Peaje"
+    ],
+    "rows": [
+     [
+      "1 → 2",
+      "7",
+      "1",
+      "4 → 7",
+      "7",
+      "3"
+     ],
+     [
+      "1 → 3",
+      "5",
+      "3",
+      "5 → 4",
+      "3",
+      "1"
+     ],
+     [
+      "2 → 4",
+      "6",
+      "2",
+      "5 → 7",
+      "10",
+      "2"
+     ],
+     [
+      "2 → 5",
+      "9",
+      "1",
+      "6 → 5",
+      "4",
+      "1"
+     ],
+     [
+      "3 → 2",
+      "2",
+      "1",
+      "6 → 7",
+      "9",
+      "5"
+     ],
+     [
+      "3 → 5",
+      "8",
+      "4",
+      "3 → 6",
+      "11",
+      "2"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "La empresa ha fijado un presupuesto máximo de 5 (miles de pesos) en peajes para este viaje. Se desea encontrar el camino de menor distancia total que respete ese presupuesto."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Tramo",
+    "Distancia (km)",
+    "Peaje",
+    "Tramo",
+    "Distancia (km)",
+    "Peaje"
+   ],
+   "rows": [
+    [
+     "1 → 2",
+     "7",
+     "1",
+     "4 → 7",
+     "7",
+     "3"
+    ],
+    [
+     "1 → 3",
+     "5",
+     "3",
+     "5 → 4",
+     "3",
+     "1"
+    ],
+    [
+     "2 → 4",
+     "6",
+     "2",
+     "5 → 7",
+     "10",
+     "2"
+    ],
+    [
+     "2 → 5",
+     "9",
+     "1",
+     "6 → 5",
+     "4",
+     "1"
+    ],
+    [
+     "3 → 2",
+     "2",
+     "1",
+     "6 → 7",
+     "9",
+     "5"
+    ],
+    [
+     "3 → 5",
+     "8",
+     "4",
+     "3 → 6",
+     "11",
+     "2"
+    ]
+   ]
+  },
+  "domain": "logistics",
+  "type": "MIP",
+  "difficulty": "medium",
+  "model_class": "Binario",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: nodos; conjunto de arcos de la tabla (12 arcos)."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: x_{ij} ∈ {0,1}: vale 1 si el camión recorre el arco (i,j)."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Salida del origen; Llegada al destino; Conservación en nodos intermedios; Presupuesto de peajes; Naturaleza."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- N = {1,…,7}: nodos.\n- A: conjunto de arcos de la tabla (12 arcos).\nParámetros:\n- d_{ij}: distancia del arco (i,j).\n- p_{ij}: peaje del arco (i,j).\n- P = 5: presupuesto de peajes.\n- Origen: nodo 1. Destino: nodo 7.\nVariables de decisión:\n- x_{ij} ∈ {0,1}: vale 1 si el camión recorre el arco (i,j).",
+   "objective": "min Z = Σ_{(i,j)∈A} d_{ij} x_{ij}",
+   "constraints": "R1. Salida del origen: Σ_{j:(1,j)∈A} x_{1j} − Σ_{j:(j,1)∈A} x_{j1} = 1\nR2. Llegada al destino: Σ_{j:(7,j)∈A} x_{7j} − Σ_{j:(j,7)∈A} x_{j7} = −1\nR3. Conservación en nodos intermedios: Σ_{j:(i,j)∈A} x_{ij} − Σ_{j:(j,i)∈A} x_{ji} = 0, para i = 2,…,6\nR4. Presupuesto de peajes: Σ_{(i,j)∈A} p_{ij} x_{ij} ≤ 5\nR5. Naturaleza: x_{ij} ∈ {0,1}",
+   "classification": "Programación Entera Binaria (0-1). Cada tramo se usa o no. Sin la restricción de peajes sería un problema de ruta más corta (PL con solución entera natural); la restricción adicional hace necesario imponer la integralidad.",
+   "notes": "Verificación: 1→2→4→7 mide 20 km pero cuesta 6 en peajes (no cumple); 1→2→5→7 mide 26 km con peajes 4 (cumple). La restricción de recursos cambia la ruta óptima."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 17,
+  "title": "Compra a proveedores con cargos fijos",
+  "topic": "Selección de proveedores y lógica condicional",
+  "description": "Una constructora debe comprar 1.000 unidades de un insumo y puede elegir entre cuatro proveedores. Cada proveedor cobra un precio por unidad, un cargo fijo por contrato (por ser un proveedor activo) y tiene una capacidad máxima de entrega. Las unidades compradas pueden fraccionarse (toneladas).\n\nLa política de compras establece lo siguiente: (i) se debe contratar al menos a dos proveedores; (ii) ningún proveedor puede entregar más de 600 unidades; (iii) si se contrata a un proveedor, el pedido mínimo es de 100 unidades; (iv) el proveedor 4 solo puede ser contratado si también se contrata al proveedor 2 (acuerdo de logística compartida); (v) los proveedores 1 y 3 pertenecen al mismo grupo económico, por lo que no se puede contratar a ambos.\n\nSe busca cubrir el requerimiento al mínimo costo total (compra más cargos fijos).",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Una constructora debe comprar 1.000 unidades de un insumo y puede elegir entre cuatro proveedores. Cada proveedor cobra un precio por unidad, un cargo fijo por contrato (por ser un proveedor activo) y tiene una capacidad máxima de entrega. Las unidades compradas pueden fraccionarse (toneladas)."
+   },
+   {
+    "type": "table",
+    "caption": "Proveedores",
+    "headers": [
+     "Proveedor",
+     "Precio ($/unidad)",
+     "Cargo fijo ($)",
+     "Capacidad (unidades)"
+    ],
+    "rows": [
+     [
+      "1",
+      "12,0",
+      "800",
+      "500"
+     ],
+     [
+      "2",
+      "10,0",
+      "500",
+      "400"
+     ],
+     [
+      "3",
+      "11,0",
+      "650",
+      "450"
+     ],
+     [
+      "4",
+      "9,5",
+      "1.200",
+      "700"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "La política de compras establece lo siguiente: (i) se debe contratar al menos a dos proveedores; (ii) ningún proveedor puede entregar más de 600 unidades; (iii) si se contrata a un proveedor, el pedido mínimo es de 100 unidades; (iv) el proveedor 4 solo puede ser contratado si también se contrata al proveedor 2 (acuerdo de logística compartida); (v) los proveedores 1 y 3 pertenecen al mismo grupo económico, por lo que no se puede contratar a ambos."
+   },
+   {
+    "type": "p",
+    "text": "Se busca cubrir el requerimiento al mínimo costo total (compra más cargos fijos)."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Proveedor",
+    "Precio ($/unidad)",
+    "Cargo fijo ($)",
+    "Capacidad (unidades)"
+   ],
+   "rows": [
+    [
+     "1",
+     "12,0",
+     "800",
+     "500"
+    ],
+    [
+     "2",
+     "10,0",
+     "500",
+     "400"
+    ],
+    [
+     "3",
+     "11,0",
+     "650",
+     "450"
+    ],
+    [
+     "4",
+     "9,5",
+     "1.200",
+     "700"
+    ]
+   ]
+  },
+  "domain": "inventory",
+  "type": "MIP",
+  "difficulty": "medium",
+  "model_class": "PLM",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: proveedores."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: x_{i} ≥ 0: unidades compradas al proveedor i.  |  y_{i} ∈ {0,1}: vale 1 si se contrata al proveedor i."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Requerimiento; Capacidad y contratación; Máximo por proveedor; Pedido mínimo; Al menos dos proveedores; Condición 4 ⇒ 2; Incompatibilidad 1–3; Naturaleza."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- i ∈ {1,2,3,4}: proveedores.\nParámetros:\n- p_{i}: precio unitario (12; 10; 11; 9,5).\n- f_{i}: cargo fijo (800; 500; 650; 1.200).\n- K_{i}: capacidad (500; 400; 450; 700).\n- R = 1.000: requerimiento. Máximo por proveedor: 600. Pedido mínimo: 100.\nVariables de decisión:\n- x_{i} ≥ 0: unidades compradas al proveedor i.\n- y_{i} ∈ {0,1}: vale 1 si se contrata al proveedor i.",
+   "objective": "min Z = Σ_{i} (p_{i} x_{i} + f_{i} y_{i})",
+   "constraints": "R1. Requerimiento: x_{1} + x_{2} + x_{3} + x_{4} = 1.000\nR2. Capacidad y contratación: x_{i} ≤ K_{i} y_{i}, para cada i\nR3. Máximo por proveedor: x_{i} ≤ 600, para cada i\nR4. Pedido mínimo: x_{i} ≥ 100 y_{i}, para cada i\nR5. Al menos dos proveedores: Σ_{i} y_{i} ≥ 2\nR6. Condición 4 ⇒ 2: y_{4} ≤ y_{2}\nR7. Incompatibilidad 1–3: y_{1} + y_{3} ≤ 1\nR8. Naturaleza: x_{i} ≥ 0; y_{i} ∈ {0,1}",
+   "classification": "Programación Lineal Mixta (PLM). Las cantidades son continuas, pero hay cargos fijos, pedidos mínimos y condiciones lógicas que requieren variables binarias de contratación.",
+   "notes": "La restricción x_i ≤ K_i y_i y x_i ≤ 600 pueden combinarse como x_i ≤ min(K_i, 600) y_i."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 18,
+  "title": "Despacho de centrales eléctricas",
+  "topic": "Programación de encendido (unit commitment)",
+  "description": "Un operador eléctrico debe decidir qué centrales mantener encendidas y cuánta energía generar en cada una de las próximas cuatro horas. Dispone de tres centrales con los siguientes parámetros:\n\nUna central encendida debe generar entre su mínimo y su máximo técnico; si está apagada no genera. Cada vez que una central pasa de apagada a encendida se incurre en el costo de partida. Por seguridad, la capacidad máxima de las centrales encendidas en cada hora debe superar la demanda de esa hora en al menos 10 %.\n\nSe desea minimizar el costo total de las cuatro horas (variable, de operación y de partida).",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Un operador eléctrico debe decidir qué centrales mantener encendidas y cuánta energía generar en cada una de las próximas cuatro horas. Dispone de tres centrales con los siguientes parámetros:"
+   },
+   {
+    "type": "table",
+    "caption": "Centrales generadoras",
+    "headers": [
+     "Central",
+     "Mín. (MW)",
+     "Máx. (MW)",
+     "Costo variable ($/MWh)",
+     "Costo de operar ($/h)",
+     "Costo de partida ($)",
+     "Estado inicial"
+    ],
+    "rows": [
+     [
+      "G1",
+      "50",
+      "200",
+      "20",
+      "500",
+      "800",
+      "Encendida"
+     ],
+     [
+      "G2",
+      "30",
+      "150",
+      "25",
+      "300",
+      "500",
+      "Apagada"
+     ],
+     [
+      "G3",
+      "20",
+      "80",
+      "35",
+      "100",
+      "150",
+      "Apagada"
+     ]
+    ]
+   },
+   {
+    "type": "table",
+    "caption": "Demanda por hora (MW)",
+    "headers": [
+     "Hora",
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "rows": [
+     [
+      "Demanda",
+      "120",
+      "220",
+      "300",
+      "180"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "Una central encendida debe generar entre su mínimo y su máximo técnico; si está apagada no genera. Cada vez que una central pasa de apagada a encendida se incurre en el costo de partida. Por seguridad, la capacidad máxima de las centrales encendidas en cada hora debe superar la demanda de esa hora en al menos 10 %."
+   },
+   {
+    "type": "p",
+    "text": "Se desea minimizar el costo total de las cuatro horas (variable, de operación y de partida)."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Central",
+    "Mín. (MW)",
+    "Máx. (MW)",
+    "Costo variable ($/MWh)",
+    "Costo de operar ($/h)",
+    "Costo de partida ($)",
+    "Estado inicial"
+   ],
+   "rows": [
+    [
+     "G1",
+     "50",
+     "200",
+     "20",
+     "500",
+     "800",
+     "Encendida"
+    ],
+    [
+     "G2",
+     "30",
+     "150",
+     "25",
+     "300",
+     "500",
+     "Apagada"
+    ],
+    [
+     "G3",
+     "20",
+     "80",
+     "35",
+     "100",
+     "150",
+     "Apagada"
+    ]
+   ]
+  },
+  "domain": "energy",
+  "type": "MIP",
+  "difficulty": "medium",
+  "model_class": "PLM",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: centrales; horas."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: p_{it} ≥ 0: generación (MW) de la central i en la hora t.  |  u_{it} ∈ {0,1}: 1 si la central i está encendida en la hora t.  |  s_{it} ∈ {0,1}: 1 si la central i parte (se enciende) al inicio de la hora t."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Demanda; Mínimo técnico; Máximo técnico; Reserva del 10 %; Partidas; Naturaleza."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- i ∈ {1,2,3}: centrales.\n- t ∈ {1,…,4}: horas.\nParámetros:\n- P^{min}_{i}, P^{max}_{i}: límites técnicos.\n- cv_{i}, cf_{i}, cs_{i}: costos variable, de operación y de partida.\n- D_{t}: demanda. u_{i0}: estado inicial (u_{10} = 1; u_{20} = u_{30} = 0).\nVariables de decisión:\n- p_{it} ≥ 0: generación (MW) de la central i en la hora t.\n- u_{it} ∈ {0,1}: 1 si la central i está encendida en la hora t.\n- s_{it} ∈ {0,1}: 1 si la central i parte (se enciende) al inicio de la hora t.",
+   "objective": "min Z = Σ_{t} Σ_{i} (cv_{i} p_{it} + cf_{i} u_{it} + cs_{i} s_{it})",
+   "constraints": "R1. Demanda: Σ_{i} p_{it} = D_{t}, para cada t\nR2. Mínimo técnico: P^{min}_{i} u_{it} ≤ p_{it}, para cada i, t\nR3. Máximo técnico: p_{it} ≤ P^{max}_{i} u_{it}, para cada i, t\nR4. Reserva del 10 %: Σ_{i} P^{max}_{i} u_{it} ≥ 1,1 D_{t}, para cada t\nR5. Partidas: s_{it} ≥ u_{it} − u_{i,t−1}, para cada i, t\nR6. Naturaleza: p_{it} ≥ 0; u_{it}, s_{it} ∈ {0,1}",
+   "classification": "Programación Lineal Mixta (PLM). La generación es continua, pero el estado de cada central (encendida/apagada) y las partidas son decisiones binarias, que además activan los límites técnicos de generación.",
+   "notes": "Como las partidas tienen costo positivo y se minimiza, s_it tomará el valor mínimo permitido: 1 solo si hay encendido."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 19,
+  "title": "Balance de carga entre máquinas",
+  "topic": "Minimización del máximo (minimax)",
+  "description": "Una imprenta recibió cinco pedidos que pueden repartirse entre tres impresoras. Cada pedido es divisible: una fracción puede imprimirse en una máquina y el resto en otra. El contenido de trabajo de cada pedido, medido en horas a velocidad estándar, es:\n\nUna impresora con velocidad v procesa w horas estándar de trabajo en w/v horas reales. Por requerimientos de tecnología, el pedido 2 no puede imprimirse en la impresora M3.\n\nTodas las máquinas comienzan a trabajar al mismo tiempo. La imprenta quiere que todos los pedidos estén terminados lo antes posible, es decir, minimizar el tiempo de término de la máquina que más demore (balancear la carga).",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Una imprenta recibió cinco pedidos que pueden repartirse entre tres impresoras. Cada pedido es divisible: una fracción puede imprimirse en una máquina y el resto en otra. El contenido de trabajo de cada pedido, medido en horas a velocidad estándar, es:"
+   },
+   {
+    "type": "table",
+    "caption": "Contenido de trabajo de los pedidos",
+    "headers": [
+     "Pedido",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "rows": [
+     [
+      "Horas estándar",
+      "40",
+      "25",
+      "60",
+      "35",
+      "50"
+     ]
+    ]
+   },
+   {
+    "type": "table",
+    "caption": "Velocidad relativa de las impresoras",
+    "headers": [
+     "Impresora",
+     "M1",
+     "M2",
+     "M3"
+    ],
+    "rows": [
+     [
+      "Velocidad",
+      "1,00",
+      "1,25",
+      "0,80"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "Una impresora con velocidad v procesa w horas estándar de trabajo en w/v horas reales. Por requerimientos de tecnología, el pedido 2 no puede imprimirse en la impresora M3."
+   },
+   {
+    "type": "p",
+    "text": "Todas las máquinas comienzan a trabajar al mismo tiempo. La imprenta quiere que todos los pedidos estén terminados lo antes posible, es decir, minimizar el tiempo de término de la máquina que más demore (balancear la carga)."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Pedido",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "rows": [
+    [
+     "Horas estándar",
+     "40",
+     "25",
+     "60",
+     "35",
+     "50"
+    ]
+   ]
+  },
+  "domain": "production",
+  "type": "LP",
+  "difficulty": "medium",
+  "model_class": "PL",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: impresoras; pedidos."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: x_{ij} ∈ [0,1]: fracción del pedido j procesada en la impresora i.  |  T ≥ 0: tiempo de término (horas reales) de la máquina más cargada."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Cada pedido se completa; Carga de cada máquina; Restricción tecnológica; Naturaleza."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- i ∈ {1,2,3}: impresoras.\n- j ∈ {1,…,5}: pedidos.\nParámetros:\n- w_{j}: horas estándar del pedido j (40; 25; 60; 35; 50).\n- v_{i}: velocidad de la impresora i (1,00; 1,25; 0,80).\nVariables de decisión:\n- x_{ij} ∈ [0,1]: fracción del pedido j procesada en la impresora i.\n- T ≥ 0: tiempo de término (horas reales) de la máquina más cargada.",
+   "objective": "min Z = T",
+   "constraints": "R1. Cada pedido se completa: Σ_{i} x_{ij} = 1, para cada j\nR2. Carga de cada máquina: Σ_{j} (w_{j} / v_{i}) x_{ij} ≤ T, para cada i\nR3. Restricción tecnológica: x_{32} = 0\nR4. Naturaleza: 0 ≤ x_{ij} ≤ 1; T ≥ 0",
+   "classification": "Programación Lineal (PL) — objetivo minimax linealizado. La función max_i{carga_i} no es lineal, pero se linealiza con una variable auxiliar T que acota todas las cargas. Las fracciones asignadas son continuas.",
+   "notes": "Esquema general para min max_i f_i(x): min T sujeto a f_i(x) ≤ T para todo i. Se pierde la divisibilidad si los pedidos no pudieran dividirse (se volvería PLM con binarias)."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 20,
+  "title": "Campaña de marketing con metas",
+  "topic": "Programación por metas",
+  "description": "El gerente de marketing de una empresa de bebidas planifica una campaña que combina avisos en televisión, radio y redes sociales. Los avisos se contratan por unidad (spots) y no pueden fraccionarse. Cada medio entrega un alcance medido en miles de personas:\n\nLa gerencia fijó tres metas: (1) alcanzar al menos 700 mil personas en total; (2) alcanzar al menos 300 mil jóvenes; (3) no gastar más de MM$ 100. Es posible que no todas puedan cumplirse a la vez. Por ello se acordó penalizar las desviaciones indeseables: cada mil personas que falten para la meta 1 penalizan con 1 punto, cada mil jóvenes que falten para la meta 2 penalizan con 2 puntos y cada MM$ gastado por sobre el presupuesto penaliza con 5 puntos.\n\nSe busca la combinación de avisos que minimice la penalización total.",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "El gerente de marketing de una empresa de bebidas planifica una campaña que combina avisos en televisión, radio y redes sociales. Los avisos se contratan por unidad (spots) y no pueden fraccionarse. Cada medio entrega un alcance medido en miles de personas:"
+   },
+   {
+    "type": "table",
+    "caption": "Medios disponibles",
+    "headers": [
+     "Medio",
+     "Costo por aviso (MM$)",
+     "Alcance total (miles)",
+     "Alcance jóvenes (miles)",
+     "Máximo de avisos"
+    ],
+    "rows": [
+     [
+      "Televisión",
+      "10",
+      "60",
+      "15",
+      "8"
+     ],
+     [
+      "Radio",
+      "4",
+      "20",
+      "8",
+      "15"
+     ],
+     [
+      "Redes sociales",
+      "3",
+      "12",
+      "14",
+      "20"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "La gerencia fijó tres metas: (1) alcanzar al menos 700 mil personas en total; (2) alcanzar al menos 300 mil jóvenes; (3) no gastar más de MM$ 100. Es posible que no todas puedan cumplirse a la vez. Por ello se acordó penalizar las desviaciones indeseables: cada mil personas que falten para la meta 1 penalizan con 1 punto, cada mil jóvenes que falten para la meta 2 penalizan con 2 puntos y cada MM$ gastado por sobre el presupuesto penaliza con 5 puntos."
+   },
+   {
+    "type": "p",
+    "text": "Se busca la combinación de avisos que minimice la penalización total."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Medio",
+    "Costo por aviso (MM$)",
+    "Alcance total (miles)",
+    "Alcance jóvenes (miles)",
+    "Máximo de avisos"
+   ],
+   "rows": [
+    [
+     "Televisión",
+     "10",
+     "60",
+     "15",
+     "8"
+    ],
+    [
+     "Radio",
+     "4",
+     "20",
+     "8",
+     "15"
+    ],
+    [
+     "Redes sociales",
+     "3",
+     "12",
+     "14",
+     "20"
+    ]
+   ]
+  },
+  "domain": "generic",
+  "type": "MIP",
+  "difficulty": "medium",
+  "model_class": "PLE (metas)",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: medios; metas."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: x_{k} ∈ ℤ⁺: número de avisos en el medio k.  |  n_{g} ≥ 0: desviación por defecto (falta) respecto de la meta g.  |  p_{g} ≥ 0: desviación por exceso respecto de la meta g."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Meta 1: alcance total; Meta 2: alcance jóvenes; Meta 3: presupuesto; Límites de avisos; Naturaleza."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- k ∈ {1: televisión, 2: radio, 3: redes}: medios.\n- g ∈ {1,2,3}: metas.\nParámetros:\n- Costos: 10; 4; 3. Alcance total: 60; 20; 12. Alcance jóvenes: 15; 8; 14.\n- Metas: 700; 300; 100. Máximos de avisos: 8; 15; 20.\n- Ponderaciones: w_{1} = 1, w_{2} = 2, w_{3} = 5.\nVariables de decisión:\n- x_{k} ∈ ℤ⁺: número de avisos en el medio k.\n- n_{g} ≥ 0: desviación por defecto (falta) respecto de la meta g.\n- p_{g} ≥ 0: desviación por exceso respecto de la meta g.",
+   "objective": "min Z = 1 · n_{1} + 2 · n_{2} + 5 · p_{3}   (solo desviaciones indeseables)",
+   "constraints": "R1. Meta 1: alcance total: 60 x_{1} + 20 x_{2} + 12 x_{3} + n_{1} − p_{1} = 700\nR2. Meta 2: alcance jóvenes: 15 x_{1} + 8 x_{2} + 14 x_{3} + n_{2} − p_{2} = 300\nR3. Meta 3: presupuesto: 10 x_{1} + 4 x_{2} + 3 x_{3} + n_{3} − p_{3} = 100\nR4. Límites de avisos: x_{1} ≤ 8; x_{2} ≤ 15; x_{3} ≤ 20\nR5. Naturaleza: x_{k} entero ≥ 0; n_{g}, p_{g} ≥ 0",
+   "classification": "Programación Lineal Entera (PLE) — programación por metas. Los avisos son unidades indivisibles (variables enteras). Las metas se convierten en restricciones de igualdad con variables de desviación, y el objetivo, lineal, es la suma ponderada de las desviaciones indeseables.",
+   "notes": "Pasar de una meta 'f(x) ≥ b' a 'f(x) + n − p = b' y penalizar solo n (falta). En metas '≤' se penaliza p (exceso). Si x fuese continua, el modelo sería PL."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 21,
+  "title": "Visitas de un técnico a cinco sucursales",
+  "topic": "Agente viajero (TSP)",
+  "description": "Un técnico de mantención parte de la casa matriz (ciudad 1) y debe visitar una vez cada una de las otras cuatro sucursales (ciudades 2 a 5), para luego regresar a la casa matriz. Las distancias entre ciudades (en km) son simétricas:\n\nEl recorrido debe ser un único circuito que pase por todas las ciudades exactamente una vez (sin subtours independientes). Se desea minimizar la distancia total recorrida.",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Un técnico de mantención parte de la casa matriz (ciudad 1) y debe visitar una vez cada una de las otras cuatro sucursales (ciudades 2 a 5), para luego regresar a la casa matriz. Las distancias entre ciudades (en km) son simétricas:"
+   },
+   {
+    "type": "table",
+    "caption": "Distancias entre ciudades (km)",
+    "headers": [
+     "Ciudad",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "rows": [
+     [
+      "1",
+      "—",
+      "12",
+      "10",
+      "19",
+      "8"
+     ],
+     [
+      "2",
+      "12",
+      "—",
+      "3",
+      "7",
+      "2"
+     ],
+     [
+      "3",
+      "10",
+      "3",
+      "—",
+      "6",
+      "20"
+     ],
+     [
+      "4",
+      "19",
+      "7",
+      "6",
+      "—",
+      "4"
+     ],
+     [
+      "5",
+      "8",
+      "2",
+      "20",
+      "4",
+      "—"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "El recorrido debe ser un único circuito que pase por todas las ciudades exactamente una vez (sin subtours independientes). Se desea minimizar la distancia total recorrida."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Ciudad",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "rows": [
+    [
+     "1",
+     "—",
+     "12",
+     "10",
+     "19",
+     "8"
+    ],
+    [
+     "2",
+     "12",
+     "—",
+     "3",
+     "7",
+     "2"
+    ],
+    [
+     "3",
+     "10",
+     "3",
+     "—",
+     "6",
+     "20"
+    ],
+    [
+     "4",
+     "19",
+     "7",
+     "6",
+     "—",
+     "4"
+    ],
+    [
+     "5",
+     "8",
+     "2",
+     "20",
+     "4",
+     "—"
+    ]
+   ]
+  },
+  "domain": "logistics",
+  "type": "MIP",
+  "difficulty": "hard",
+  "model_class": "PLM",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: ciudades distintas de la casa matriz."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: x_{ij} ∈ {0,1}: 1 si el técnico viaja directamente de i a j (i ≠ j).  |  u_{i} ≥ 0 (continua): posición de la ciudad i en el recorrido, para i ∈ V'."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Una salida por ciudad; Una llegada por ciudad; Eliminación de subtours (MTZ); Rango de las posiciones; Naturaleza."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- V = {1,…,5}: ciudades; V' = {2,…,5}: ciudades distintas de la casa matriz.\nParámetros:\n- d_{ij}: distancia entre i y j (tabla). n = 5.\nVariables de decisión:\n- x_{ij} ∈ {0,1}: 1 si el técnico viaja directamente de i a j (i ≠ j).\n- u_{i} ≥ 0 (continua): posición de la ciudad i en el recorrido, para i ∈ V'.",
+   "objective": "min Z = Σ_{i∈V} Σ_{j∈V, j≠i} d_{ij} x_{ij}",
+   "constraints": "R1. Una salida por ciudad: Σ_{j≠i} x_{ij} = 1, para cada i ∈ V\nR2. Una llegada por ciudad: Σ_{i≠j} x_{ij} = 1, para cada j ∈ V\nR3. Eliminación de subtours (MTZ): u_{i} − u_{j} + 5 x_{ij} ≤ 4, para todo i, j ∈ V', i ≠ j\nR4. Rango de las posiciones: 1 ≤ u_{i} ≤ 4, para i ∈ V'\nR5. Naturaleza: x_{ij} ∈ {0,1}; u_{i} continua",
+   "classification": "Programación Lineal Mixta (PLM) — formulación MTZ. Las variables de arco son binarias; la eliminación de subtours se logra con variables continuas de orden de visita (Miller-Tucker-Zemlin).",
+   "notes": "Alternativa: restricciones de eliminación de subtours por conjuntos (Σ_{i,j∈S} x_ij ≤ |S|−1), que son exponenciales en número."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 22,
+  "title": "Secuenciación en una máquina crítica",
+  "topic": "Scheduling con restricciones disyuntivas (big-M)",
+  "description": "Un taller dispone de una máquina que procesa un trabajo a la vez, sin interrupciones. Debe procesar cinco trabajos, cada uno con un tiempo de proceso, una fecha de liberación (antes de ella el trabajo no puede comenzar) y una fecha de entrega comprometida con el cliente (en horas desde el inicio del plan):\n\nLa tardanza de un trabajo es el tiempo que transcurre entre su fecha de entrega y su término, si lo termina tarde (si termina a tiempo, su tardanza es cero). Se debe decidir el orden de procesamiento y los instantes de inicio para minimizar la tardanza total.",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Un taller dispone de una máquina que procesa un trabajo a la vez, sin interrupciones. Debe procesar cinco trabajos, cada uno con un tiempo de proceso, una fecha de liberación (antes de ella el trabajo no puede comenzar) y una fecha de entrega comprometida con el cliente (en horas desde el inicio del plan):"
+   },
+   {
+    "type": "table",
+    "caption": "Trabajos",
+    "headers": [
+     "Trabajo",
+     "J1",
+     "J2",
+     "J3",
+     "J4",
+     "J5"
+    ],
+    "rows": [
+     [
+      "Tiempo de proceso (h)",
+      "4",
+      "3",
+      "7",
+      "2",
+      "5"
+     ],
+     [
+      "Fecha de liberación (h)",
+      "0",
+      "1",
+      "0",
+      "2",
+      "3"
+     ],
+     [
+      "Fecha de entrega (h)",
+      "8",
+      "6",
+      "20",
+      "5",
+      "14"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "La tardanza de un trabajo es el tiempo que transcurre entre su fecha de entrega y su término, si lo termina tarde (si termina a tiempo, su tardanza es cero). Se debe decidir el orden de procesamiento y los instantes de inicio para minimizar la tardanza total."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Trabajo",
+    "J1",
+    "J2",
+    "J3",
+    "J4",
+    "J5"
+   ],
+   "rows": [
+    [
+     "Tiempo de proceso (h)",
+     "4",
+     "3",
+     "7",
+     "2",
+     "5"
+    ],
+    [
+     "Fecha de liberación (h)",
+     "0",
+     "1",
+     "0",
+     "2",
+     "3"
+    ],
+    [
+     "Fecha de entrega (h)",
+     "8",
+     "6",
+     "20",
+     "5",
+     "14"
+    ]
+   ]
+  },
+  "domain": "production",
+  "type": "MIP",
+  "difficulty": "hard",
+  "model_class": "PLM",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: trabajos (pares con j < k)."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: s_{j} ≥ 0: instante de inicio del trabajo j.  |  T_{j} ≥ 0: tardanza del trabajo j.  |  y_{jk} ∈ {0,1} (j < k): 1 si el trabajo j se procesa antes que el k; 0 si el k va antes que el j."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Liberación; Si j antes que k; Si k antes que j; Tardanza; Naturaleza."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- j, k ∈ {1,…,5}: trabajos (pares con j < k).\nParámetros:\n- p_{j}: tiempo de proceso. r_{j}: fecha de liberación. d_{j}: fecha de entrega.\n- M = Σ p_{j} + máx r_{j} = 21 + 3 = 24 (cota superior válida de cualquier inicio).\nVariables de decisión:\n- s_{j} ≥ 0: instante de inicio del trabajo j.\n- T_{j} ≥ 0: tardanza del trabajo j.\n- y_{jk} ∈ {0,1} (j < k): 1 si el trabajo j se procesa antes que el k; 0 si el k va antes que el j.",
+   "objective": "min Z = Σ_{j=1}^{5} T_{j}",
+   "constraints": "R1. Liberación: s_{j} ≥ r_{j}, para cada j\nR2. Si j antes que k: s_{k} ≥ s_{j} + p_{j} − M (1 − y_{jk}), para j < k\nR3. Si k antes que j: s_{j} ≥ s_{k} + p_{k} − M y_{jk}, para j < k\nR4. Tardanza: T_{j} ≥ s_{j} + p_{j} − d_{j}, para cada j\nR5. Naturaleza: s_{j}, T_{j} ≥ 0; y_{jk} ∈ {0,1}",
+   "classification": "Programación Lineal Mixta (PLM). Los instantes de inicio y tardanzas son continuos; el orden relativo entre cada par de trabajos es una decisión binaria que se modela con restricciones disyuntivas big-M.",
+   "notes": "Para cada par solo una de las dos disyuntivas está activa; la otra queda relajada por el término M. Con T_j ≥ 0 y minimización, T_j = máx(0, término − entrega)."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 23,
+  "title": "Lotificación con capacidad y preparación",
+  "topic": "Dimensionamiento de lotes multiproducto",
+  "description": "Una planta fabrica dos productos en una misma línea y debe planificar su producción para cuatro semanas. Cada semana la línea dispone de 130 horas. Si en una semana se produce un producto, hay que preparar la línea para ese producto, lo que consume horas de línea y genera un costo de preparación. La producción se mide en unidades divisibles (por ejemplo, litros).\n\nNo hay inventario inicial. La demanda de cada semana debe satisfacerse con producción de la misma semana o de semanas anteriores (no se aceptan pedidos pendientes). Se produce un solo producto a la vez, pero en una semana pueden producirse ambos si alcanzan las horas.\n\nSe busca el plan de producción de costo total mínimo (producción, inventario y preparación).",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Una planta fabrica dos productos en una misma línea y debe planificar su producción para cuatro semanas. Cada semana la línea dispone de 130 horas. Si en una semana se produce un producto, hay que preparar la línea para ese producto, lo que consume horas de línea y genera un costo de preparación. La producción se mide en unidades divisibles (por ejemplo, litros)."
+   },
+   {
+    "type": "table",
+    "caption": "Demanda semanal (unidades)",
+    "headers": [
+     "Producto",
+     "Sem 1",
+     "Sem 2",
+     "Sem 3",
+     "Sem 4"
+    ],
+    "rows": [
+     [
+      "Producto 1",
+      "40",
+      "60",
+      "50",
+      "70"
+     ],
+     [
+      "Producto 2",
+      "30",
+      "20",
+      "60",
+      "40"
+     ]
+    ]
+   },
+   {
+    "type": "table",
+    "caption": "Parámetros de los productos",
+    "headers": [
+     "Producto",
+     "Horas por unidad",
+     "Horas de preparación",
+     "Costo de preparación ($)",
+     "Costo de producción ($/u)",
+     "Costo de inventario ($/u·sem)"
+    ],
+    "rows": [
+     [
+      "1",
+      "1,0",
+      "8",
+      "400",
+      "10",
+      "2"
+     ],
+     [
+      "2",
+      "1,5",
+      "10",
+      "500",
+      "12",
+      "3"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "No hay inventario inicial. La demanda de cada semana debe satisfacerse con producción de la misma semana o de semanas anteriores (no se aceptan pedidos pendientes). Se produce un solo producto a la vez, pero en una semana pueden producirse ambos si alcanzan las horas."
+   },
+   {
+    "type": "p",
+    "text": "Se busca el plan de producción de costo total mínimo (producción, inventario y preparación)."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Producto",
+    "Sem 1",
+    "Sem 2",
+    "Sem 3",
+    "Sem 4"
+   ],
+   "rows": [
+    [
+     "Producto 1",
+     "40",
+     "60",
+     "50",
+     "70"
+    ],
+    [
+     "Producto 2",
+     "30",
+     "20",
+     "60",
+     "40"
+    ]
+   ]
+  },
+  "domain": "inventory",
+  "type": "MIP",
+  "difficulty": "hard",
+  "model_class": "PLM",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: productos; semanas."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: X_{pt} ≥ 0: unidades producidas del producto p en la semana t.  |  I_{pt} ≥ 0: inventario del producto p al final de la semana t.  |  Y_{pt} ∈ {0,1}: 1 si se prepara la línea para p en la semana t."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Balance; Capacidad de la línea; Activación de la preparación; Naturaleza."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- p ∈ {1,2}: productos.\n- t ∈ {1,…,4}: semanas.\nParámetros:\n- D_{pt}: demanda. a_{p}: horas por unidad. s_{p}: horas de preparación. k_{p}: costo de preparación. c_{p}: costo de producción. h_{p}: costo de inventario.\n- C = 130 horas por semana. I_{p0} = 0.\n- M_{pt} = mín { (C − s_{p}) / a_{p} ,  Σ_{τ=t}^{4} D_{pτ} }: cota de la producción en t.\nVariables de decisión:\n- X_{pt} ≥ 0: unidades producidas del producto p en la semana t.\n- I_{pt} ≥ 0: inventario del producto p al final de la semana t.\n- Y_{pt} ∈ {0,1}: 1 si se prepara la línea para p en la semana t.",
+   "objective": "min Z = Σ_{p} Σ_{t} (c_{p} X_{pt} + h_{p} I_{pt} + k_{p} Y_{pt})",
+   "constraints": "R1. Balance: I_{p,t−1} + X_{pt} − D_{pt} = I_{pt}, para cada p, t\nR2. Capacidad de la línea: Σ_{p} (a_{p} X_{pt} + s_{p} Y_{pt}) ≤ 130, para cada t\nR3. Activación de la preparación: X_{pt} ≤ M_{pt} Y_{pt}, para cada p, t\nR4. Naturaleza: X_{pt}, I_{pt} ≥ 0; Y_{pt} ∈ {0,1}",
+   "classification": "Programación Lineal Mixta (PLM). Cantidades de producción e inventario continuas, con decisiones binarias de preparación que activan la producción y consumen capacidad.",
+   "notes": "Dos productos y una capacidad compartida generan el compromiso clásico: producir por adelantado (inventario) para ahorrar preparaciones, pero sin exceder las horas."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 24,
+  "title": "Reparto de insumos con dos camiones",
+  "topic": "Ruteo de vehículos con capacidad (CVRP)",
+  "description": "Un centro de distribución (nodo 0) abastece a cinco clientes (nodos 1 a 5) con una flota de dos camiones idénticos, cada uno con capacidad de 100 unidades. Cada cliente debe ser visitado exactamente una vez por un único camión, y cada camión que sale del centro debe volver a él.\n\nPuede usarse uno o dos camiones, pero la carga total de cada ruta no puede exceder la capacidad del camión. Se busca minimizar la distancia total recorrida por la flota.",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Un centro de distribución (nodo 0) abastece a cinco clientes (nodos 1 a 5) con una flota de dos camiones idénticos, cada uno con capacidad de 100 unidades. Cada cliente debe ser visitado exactamente una vez por un único camión, y cada camión que sale del centro debe volver a él."
+   },
+   {
+    "type": "table",
+    "caption": "Demanda de los clientes (unidades)",
+    "headers": [
+     "Cliente",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "rows": [
+     [
+      "Demanda",
+      "30",
+      "40",
+      "25",
+      "35",
+      "20"
+     ]
+    ]
+   },
+   {
+    "type": "table",
+    "caption": "Distancias (km), simétricas",
+    "headers": [
+     "",
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5"
+    ],
+    "rows": [
+     [
+      "0",
+      "—",
+      "10",
+      "14",
+      "12",
+      "18",
+      "9"
+     ],
+     [
+      "1",
+      "10",
+      "—",
+      "6",
+      "15",
+      "20",
+      "11"
+     ],
+     [
+      "2",
+      "14",
+      "6",
+      "—",
+      "8",
+      "13",
+      "17"
+     ],
+     [
+      "3",
+      "12",
+      "15",
+      "8",
+      "—",
+      "7",
+      "16"
+     ],
+     [
+      "4",
+      "18",
+      "20",
+      "13",
+      "7",
+      "—",
+      "10"
+     ],
+     [
+      "5",
+      "9",
+      "11",
+      "17",
+      "16",
+      "10",
+      "—"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "Puede usarse uno o dos camiones, pero la carga total de cada ruta no puede exceder la capacidad del camión. Se busca minimizar la distancia total recorrida por la flota."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Cliente",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "rows": [
+    [
+     "Demanda",
+     "30",
+     "40",
+     "25",
+     "35",
+     "20"
+    ]
+   ]
+  },
+  "domain": "logistics",
+  "type": "MIP",
+  "difficulty": "hard",
+  "model_class": "PLM",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: nodos (0 = centro); clientes."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: x_{ij} ∈ {0,1}: 1 si algún camión viaja directamente de i a j (i ≠ j).  |  u_{i} ≥ 0: carga acumulada entregada por el camión hasta visitar al cliente i (incluida su demanda)."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Cada cliente se visita una vez (llegada); Cada cliente se visita una vez (salida); Camiones que salen del centro; Camiones que regresan; Carga acumulada; Límites de carga; Naturaleza."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- N = {0,1,…,5}: nodos (0 = centro).\n- C = {1,…,5}: clientes.\nParámetros:\n- d_{ij}: distancia (tabla). q_{i}: demanda del cliente i (30; 40; 25; 35; 20). Q = 100: capacidad. m = 2: camiones.\nVariables de decisión:\n- x_{ij} ∈ {0,1}: 1 si algún camión viaja directamente de i a j (i ≠ j).\n- u_{i} ≥ 0: carga acumulada entregada por el camión hasta visitar al cliente i (incluida su demanda).",
+   "objective": "min Z = Σ_{i∈N} Σ_{j∈N, j≠i} d_{ij} x_{ij}",
+   "constraints": "R1. Cada cliente se visita una vez (llegada): Σ_{i≠j} x_{ij} = 1, para cada j ∈ C\nR2. Cada cliente se visita una vez (salida): Σ_{j≠i} x_{ij} = 1, para cada i ∈ C\nR3. Camiones que salen del centro: Σ_{j∈C} x_{0j} ≤ 2\nR4. Camiones que regresan: Σ_{i∈C} x_{i0} = Σ_{j∈C} x_{0j}\nR5. Carga acumulada: u_{j} ≥ u_{i} + q_{j} − Q (1 − x_{ij}), para i, j ∈ C, i ≠ j\nR6. Límites de carga: q_{i} ≤ u_{i} ≤ Q, para cada i ∈ C\nR7. Naturaleza: x_{ij} ∈ {0,1}; u_{i} ≥ 0",
+   "classification": "Programación Lineal Mixta (PLM). Las variables de arco son binarias y la carga acumulada en cada cliente es continua; las restricciones de carga acumulada impiden subtours y garantizan la capacidad.",
+   "notes": "La demanda total (150) excede la capacidad de un camión, por lo que el modelo usa necesariamente los dos camiones. Las restricciones de carga cumplen simultáneamente el rol MTZ y el de capacidad."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 25,
+  "title": "Portafolio con cardinalidad y tamaño mínimo",
+  "topic": "Selección de cartera con restricciones discretas",
+  "description": "Una administradora de fondos de pensiones construye un portafolio a partir de seis activos. Para evitar una cartera excesivamente atomizada, la política interna establece que se pueden mantener a lo más 4 activos y que, si se invierte en un activo, su peso en el portafolio debe estar entre 10 % y 40 %.\n\nAdemás, la suma de los pesos de los dos activos tecnológicos (3 y 4) no puede superar el 45 %, y el riesgo promedio ponderado del portafolio no puede exceder 5. Todo el capital debe quedar invertido.\n\nSe busca maximizar el retorno esperado del portafolio.",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Una administradora de fondos de pensiones construye un portafolio a partir de seis activos. Para evitar una cartera excesivamente atomizada, la política interna establece que se pueden mantener a lo más 4 activos y que, si se invierte en un activo, su peso en el portafolio debe estar entre 10 % y 40 %."
+   },
+   {
+    "type": "table",
+    "caption": "Activos disponibles",
+    "headers": [
+     "Activo",
+     "Descripción",
+     "Retorno esperado",
+     "Índice de riesgo"
+    ],
+    "rows": [
+     [
+      "1",
+      "Bono fiscal",
+      "5,0 %",
+      "1"
+     ],
+     [
+      "2",
+      "Bono corporativo",
+      "7,0 %",
+      "3"
+     ],
+     [
+      "3",
+      "Acciones tecnológicas A",
+      "9,5 %",
+      "6"
+     ],
+     [
+      "4",
+      "Acciones tecnológicas B",
+      "11,0 %",
+      "8"
+     ],
+     [
+      "5",
+      "Fondo inmobiliario",
+      "8,0 %",
+      "4"
+     ],
+     [
+      "6",
+      "ETF mercados emergentes",
+      "9,0 %",
+      "6"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "Además, la suma de los pesos de los dos activos tecnológicos (3 y 4) no puede superar el 45 %, y el riesgo promedio ponderado del portafolio no puede exceder 5. Todo el capital debe quedar invertido."
+   },
+   {
+    "type": "p",
+    "text": "Se busca maximizar el retorno esperado del portafolio."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Activo",
+    "Descripción",
+    "Retorno esperado",
+    "Índice de riesgo"
+   ],
+   "rows": [
+    [
+     "1",
+     "Bono fiscal",
+     "5,0 %",
+     "1"
+    ],
+    [
+     "2",
+     "Bono corporativo",
+     "7,0 %",
+     "3"
+    ],
+    [
+     "3",
+     "Acciones tecnológicas A",
+     "9,5 %",
+     "6"
+    ],
+    [
+     "4",
+     "Acciones tecnológicas B",
+     "11,0 %",
+     "8"
+    ],
+    [
+     "5",
+     "Fondo inmobiliario",
+     "8,0 %",
+     "4"
+    ],
+    [
+     "6",
+     "ETF mercados emergentes",
+     "9,0 %",
+     "6"
+    ]
+   ]
+  },
+  "domain": "finance",
+  "type": "MIP",
+  "difficulty": "hard",
+  "model_class": "PLM",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: activos."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: w_{i} ≥ 0: fracción del capital invertida en el activo i.  |  y_{i} ∈ {0,1}: 1 si el activo i forma parte del portafolio."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Capital invertido; Peso máximo si se selecciona; Peso mínimo si se selecciona; Cardinalidad; Límite tecnológico; Riesgo promedio; Naturaleza."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- i ∈ {1,…,6}: activos.\nParámetros:\n- μ_{i}: retorno esperado (0,05; 0,07; 0,095; 0,11; 0,08; 0,09).\n- ρ_{i}: índice de riesgo (1; 3; 6; 8; 4; 6).\n- Máximo de activos: 4. Pesos: mínimo 0,10; máximo 0,40. Tecnológicos: ≤ 0,45. Riesgo: ≤ 5.\nVariables de decisión:\n- w_{i} ≥ 0: fracción del capital invertida en el activo i.\n- y_{i} ∈ {0,1}: 1 si el activo i forma parte del portafolio.",
+   "objective": "max Z = Σ_{i=1}^{6} μ_{i} w_{i}",
+   "constraints": "R1. Capital invertido: Σ_{i} w_{i} = 1\nR2. Peso máximo si se selecciona: w_{i} ≤ 0,40 y_{i}, para cada i\nR3. Peso mínimo si se selecciona: w_{i} ≥ 0,10 y_{i}, para cada i\nR4. Cardinalidad: Σ_{i} y_{i} ≤ 4\nR5. Límite tecnológico: w_{3} + w_{4} ≤ 0,45\nR6. Riesgo promedio: Σ_{i} ρ_{i} w_{i} ≤ 5\nR7. Naturaleza: w_{i} ≥ 0; y_{i} ∈ {0,1}",
+   "classification": "Programación Lineal Mixta (PLM). Los pesos del portafolio son continuos, pero la cardinalidad y el peso mínimo si se invierte requieren variables binarias de selección.",
+   "notes": "Sin las binarias el modelo sería un PL que invertiría en pocos activos; la cardinalidad es la fuente de la complejidad combinatoria."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 26,
+  "title": "Asignación de tareas a servidores con afinidades",
+  "topic": "Asignación generalizada (GAP)",
+  "description": "Una empresa de servicios en la nube debe asignar seis tareas de procesamiento por lotes a tres servidores. Cada tarea se ejecuta completa en un único servidor. El costo y el tiempo de cómputo dependen del servidor, y cada servidor tiene un tiempo disponible en la noche:\n\nLas tareas T1 y T2 comparten datos y deben ejecutarse en el mismo servidor. Las tareas T3 y T4 compiten por la misma licencia, por lo que no pueden ejecutarse en el mismo servidor. Se busca minimizar el costo total de ejecución.",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Una empresa de servicios en la nube debe asignar seis tareas de procesamiento por lotes a tres servidores. Cada tarea se ejecuta completa en un único servidor. El costo y el tiempo de cómputo dependen del servidor, y cada servidor tiene un tiempo disponible en la noche:"
+   },
+   {
+    "type": "table",
+    "caption": "Costo de ejecución ($ miles)",
+    "headers": [
+     "Servidor",
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6"
+    ],
+    "rows": [
+     [
+      "S1",
+      "10",
+      "15",
+      "8",
+      "12",
+      "9",
+      "14"
+     ],
+     [
+      "S2",
+      "12",
+      "11",
+      "9",
+      "10",
+      "13",
+      "8"
+     ],
+     [
+      "S3",
+      "9",
+      "14",
+      "11",
+      "15",
+      "10",
+      "12"
+     ]
+    ]
+   },
+   {
+    "type": "table",
+    "caption": "Tiempo de ejecución (horas) y capacidad",
+    "headers": [
+     "Servidor",
+     "T1",
+     "T2",
+     "T3",
+     "T4",
+     "T5",
+     "T6",
+     "Horas disponibles"
+    ],
+    "rows": [
+     [
+      "S1",
+      "8",
+      "10",
+      "6",
+      "9",
+      "7",
+      "11",
+      "20"
+     ],
+     [
+      "S2",
+      "7",
+      "9",
+      "8",
+      "6",
+      "10",
+      "5",
+      "25"
+     ],
+     [
+      "S3",
+      "9",
+      "8",
+      "7",
+      "10",
+      "6",
+      "9",
+      "22"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "Las tareas T1 y T2 comparten datos y deben ejecutarse en el mismo servidor. Las tareas T3 y T4 compiten por la misma licencia, por lo que no pueden ejecutarse en el mismo servidor. Se busca minimizar el costo total de ejecución."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Servidor",
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6"
+   ],
+   "rows": [
+    [
+     "S1",
+     "10",
+     "15",
+     "8",
+     "12",
+     "9",
+     "14"
+    ],
+    [
+     "S2",
+     "12",
+     "11",
+     "9",
+     "10",
+     "13",
+     "8"
+    ],
+    [
+     "S3",
+     "9",
+     "14",
+     "11",
+     "15",
+     "10",
+     "12"
+    ]
+   ]
+  },
+  "domain": "generic",
+  "type": "MIP",
+  "difficulty": "hard",
+  "model_class": "Binario",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: servidores; tareas."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: x_{ij} ∈ {0,1}: 1 si la tarea j se ejecuta en el servidor i."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Cada tarea en un servidor; Capacidad de servidores; Afinidad T1–T2; Exclusión T3–T4; Naturaleza."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- i ∈ {1,2,3}: servidores.\n- j ∈ {1,…,6}: tareas.\nParámetros:\n- c_{ij}: costo de ejecutar j en i. a_{ij}: horas de j en i. b_{i}: horas disponibles (20; 25; 22).\nVariables de decisión:\n- x_{ij} ∈ {0,1}: 1 si la tarea j se ejecuta en el servidor i.",
+   "objective": "min Z = Σ_{i=1}^{3} Σ_{j=1}^{6} c_{ij} x_{ij}",
+   "constraints": "R1. Cada tarea en un servidor: Σ_{i} x_{ij} = 1, para cada j\nR2. Capacidad de servidores: Σ_{j} a_{ij} x_{ij} ≤ b_{i}, para cada i\nR3. Afinidad T1–T2: x_{i1} = x_{i2}, para cada i\nR4. Exclusión T3–T4: x_{i3} + x_{i4} ≤ 1, para cada i\nR5. Naturaleza: x_{ij} ∈ {0,1}",
+   "classification": "Programación Entera Binaria (0-1). Cada tarea va completa a un solo servidor: decisión sí/no. Las condiciones de afinidad y exclusión se expresan con restricciones lineales sobre binarias.",
+   "notes": "A diferencia del problema de asignación simple, la capacidad (mochila) por servidor hace que la relajación lineal ya no sea entera."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 27,
+  "title": "Compra de materia prima con descuentos por tramo",
+  "topic": "Costos lineales por tramos (no convexos)",
+  "description": "Una planta necesita comprar 600 toneladas de un mineral. Dos proveedores ofrecen descuentos por volumen incrementales: el precio indicado se aplica solo a las toneladas que caen dentro de cada tramo (las toneladas ya compradas en tramos anteriores no cambian de precio).\n\nEl proveedor A no puede entregar más de 400 toneladas en total y el proveedor B no más de 350. Las toneladas son divisibles.\n\nSe desea cubrir el requerimiento al mínimo costo total. Debe cuidarse que el modelo respete el orden de los tramos: no se puede comprar a un precio de tramo 2 o 3 sin haber completado antes los tramos anteriores del mismo proveedor.",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Una planta necesita comprar 600 toneladas de un mineral. Dos proveedores ofrecen descuentos por volumen incrementales: el precio indicado se aplica solo a las toneladas que caen dentro de cada tramo (las toneladas ya compradas en tramos anteriores no cambian de precio)."
+   },
+   {
+    "type": "table",
+    "caption": "Tramos de precio de cada proveedor",
+    "headers": [
+     "Proveedor",
+     "Tramo",
+     "Toneladas del tramo",
+     "Precio ($/ton)"
+    ],
+    "rows": [
+     [
+      "A",
+      "A1",
+      "0 a 100",
+      "50"
+     ],
+     [
+      "A",
+      "A2",
+      "100 a 300",
+      "46"
+     ],
+     [
+      "A",
+      "A3",
+      "300 a 400",
+      "42"
+     ],
+     [
+      "B",
+      "B1",
+      "0 a 150",
+      "48"
+     ],
+     [
+      "B",
+      "B2",
+      "150 a 350",
+      "44"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "El proveedor A no puede entregar más de 400 toneladas en total y el proveedor B no más de 350. Las toneladas son divisibles."
+   },
+   {
+    "type": "p",
+    "text": "Se desea cubrir el requerimiento al mínimo costo total. Debe cuidarse que el modelo respete el orden de los tramos: no se puede comprar a un precio de tramo 2 o 3 sin haber completado antes los tramos anteriores del mismo proveedor."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Proveedor",
+    "Tramo",
+    "Toneladas del tramo",
+    "Precio ($/ton)"
+   ],
+   "rows": [
+    [
+     "A",
+     "A1",
+     "0 a 100",
+     "50"
+    ],
+    [
+     "A",
+     "A2",
+     "100 a 300",
+     "46"
+    ],
+    [
+     "A",
+     "A3",
+     "300 a 400",
+     "42"
+    ],
+    [
+     "B",
+     "B1",
+     "0 a 150",
+     "48"
+    ],
+    [
+     "B",
+     "B2",
+     "150 a 350",
+     "44"
+    ]
+   ]
+  },
+  "domain": "inventory",
+  "type": "MIP",
+  "difficulty": "hard",
+  "model_class": "PLM",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: proveedores; 1,2)."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: x_{ik} ≥ 0: toneladas compradas en el tramo k del proveedor i.  |  z_{ik} ∈ {0,1}: 1 si se compra algo en el tramo k del proveedor i."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Requerimiento; Ancho del tramo / activación; Tramo completo antes de abrir el siguiente; Capacidad por proveedor; Naturaleza."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- i ∈ {A, B}: proveedores.\n- k: tramos del proveedor i (A: 1,2,3; B: 1,2).\nParámetros:\n- p_{ik}: precio del tramo (A: 50; 46; 42. B: 48; 44).\n- L_{ik}: ancho del tramo (A: 100; 200; 100. B: 150; 200).\n- R = 600: requerimiento.\nVariables de decisión:\n- x_{ik} ≥ 0: toneladas compradas en el tramo k del proveedor i.\n- z_{ik} ∈ {0,1}: 1 si se compra algo en el tramo k del proveedor i.",
+   "objective": "min Z = Σ_{i} Σ_{k} p_{ik} x_{ik}",
+   "constraints": "R1. Requerimiento: Σ_{i} Σ_{k} x_{ik} = 600\nR2. Ancho del tramo / activación: x_{ik} ≤ L_{ik} z_{ik}, para cada i, k\nR3. Tramo completo antes de abrir el siguiente: x_{ik} ≥ L_{ik} z_{i,k+1}, para cada i y cada k que tenga tramo siguiente\nR4. Capacidad por proveedor: x_{A1} + x_{A2} + x_{A3} ≤ 400  y  x_{B1} + x_{B2} ≤ 350  (quedan garantizadas por x_{ik} ≤ L_{ik} z_{ik}, pues los anchos suman 400 y 350)\nR5. Naturaleza: x_{ik} ≥ 0; z_{ik} ∈ {0,1}",
+   "classification": "Programación Lineal Mixta (PLM). Como los precios decrecen con el volumen, el costo es una función cóncava por tramos: un PL puro compraría primero en los tramos más baratos sin completar los anteriores. Se necesitan variables binarias que obliguen a llenar los tramos en orden.",
+   "notes": "Si z_{i,k+1} = 1 entonces x_{ik} ≥ L_{ik}; junto con x_{ik} ≤ L_{ik} el tramo k queda lleno, y además z_{ik} = 1 se cumple automáticamente."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 28,
+  "title": "Turnos semanales con dos días libres seguidos",
+  "topic": "Planificación de personal semanal con costos",
+  "description": "Un hospital debe armar los turnos semanales de su personal de enfermería. La dotación mínima de cada día es:\n\nCada enfermera trabaja cinco días por semana y descansa dos días consecutivos (la semana es cíclica: por ejemplo, descansar domingo y lunes es un patrón válido). El salario semanal base es de $ 100 (miles); quienes deben trabajar el sábado o el domingo reciben un recargo de $ 20 (miles) por cada uno de esos días trabajados.\n\nPor acuerdo con el sindicato, al menos tres enfermeras deben tener libres el sábado y el domingo. Se busca definir cuántas enfermeras asignar a cada patrón de descanso para cubrir la demanda a mínimo costo semanal.",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Un hospital debe armar los turnos semanales de su personal de enfermería. La dotación mínima de cada día es:"
+   },
+   {
+    "type": "table",
+    "caption": "Enfermeras requeridas por día",
+    "headers": [
+     "Día",
+     "Lun",
+     "Mar",
+     "Mié",
+     "Jue",
+     "Vie",
+     "Sáb",
+     "Dom"
+    ],
+    "rows": [
+     [
+      "Mínimo",
+      "16",
+      "14",
+      "15",
+      "17",
+      "22",
+      "25",
+      "20"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "Cada enfermera trabaja cinco días por semana y descansa dos días consecutivos (la semana es cíclica: por ejemplo, descansar domingo y lunes es un patrón válido). El salario semanal base es de $ 100 (miles); quienes deben trabajar el sábado o el domingo reciben un recargo de $ 20 (miles) por cada uno de esos días trabajados."
+   },
+   {
+    "type": "p",
+    "text": "Por acuerdo con el sindicato, al menos tres enfermeras deben tener libres el sábado y el domingo. Se busca definir cuántas enfermeras asignar a cada patrón de descanso para cubrir la demanda a mínimo costo semanal."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Día",
+    "Lun",
+    "Mar",
+    "Mié",
+    "Jue",
+    "Vie",
+    "Sáb",
+    "Dom"
+   ],
+   "rows": [
+    [
+     "Mínimo",
+     "16",
+     "14",
+     "15",
+     "17",
+     "22",
+     "25",
+     "20"
+    ]
+   ]
+  },
+  "domain": "generic",
+  "type": "MIP",
+  "difficulty": "hard",
+  "model_class": "PLE",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: patrones, definidos por el primer día de descanso (1 = lunes, …, 7 = domingo). El patrón d descansa los días d y d+1 (el día 8 equivale al 1); días de la semana."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: x_{d} ∈ ℤ⁺: número de enfermeras con el patrón de descanso d."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Cobertura del día t; Acuerdo sindical; Naturaleza."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- d ∈ {1,…,7}: patrones, definidos por el primer día de descanso (1 = lunes, …, 7 = domingo). El patrón d descansa los días d y d+1 (el día 8 equivale al 1).\n- t ∈ {1,…,7}: días de la semana.\nParámetros:\n- D_{t}: demanda (16; 14; 15; 17; 22; 25; 20).\n- c_{d}: costo semanal del patrón d: c_{6} = 100 (libre sáb–dom); c_{5} = 120 (libre vie–sáb, trabaja domingo); c_{7} = 120 (libre dom–lun, trabaja sábado); c_{1} = c_{2} = c_{3} = c_{4} = 140 (trabaja sábado y domingo).\nVariables de decisión:\n- x_{d} ∈ ℤ⁺: número de enfermeras con el patrón de descanso d.",
+   "objective": "min Z = 140 x_{1} + 140 x_{2} + 140 x_{3} + 140 x_{4} + 120 x_{5} + 100 x_{6} + 120 x_{7}",
+   "constraints": "R1. Cobertura del día t: Σ_{d=1}^{7} x_{d} − x_{t} − x_{t−1} ≥ D_{t}, para t = 1,…,7  (x_{0} ≡ x_{7})\nR2. Acuerdo sindical: x_{6} ≥ 3\nR3. Naturaleza: x_{d} ≥ 0 y entero",
+   "classification": "Programación Lineal Entera (PLE) pura. Se asignan personas a patrones de descanso: las variables son cantidades enteras y no hay otras decisiones.",
+   "notes": "Una enfermera con patrón d no trabaja los días d y d+1, de modo que el día t queda sin cubrir por quienes tienen d = t o d = t−1. Ejemplo, lunes: Σx_d − x_1 − x_7 ≥ 16."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 29,
+  "title": "Cosecha forestal con restricciones de adyacencia",
+  "topic": "Planificación forestal con vecindad",
+  "description": "Una empresa forestal debe programar la cosecha de seis rodales durante tres períodos. Cada rodal se cosecha completo y a lo más una vez en el horizonte. El volumen cosechable (m³) depende del período en que se coseche, ya que el bosque sigue creciendo:\n\nEl valor de cada m³ cosechado, ya descontado a valor presente, es de US$ 40, 38 y 36 en los períodos 1, 2 y 3, respectivamente.\n\nPor razones ambientales, dos rodales vecinos no pueden cosecharse en el mismo período. Los pares de rodales vecinos son: (R1,R2), (R2,R3), (R2,R4), (R3,R5), (R4,R5) y (R5,R6). Además, el volumen total cosechado en cada período debe estar entre 400 y 800 m³ (capacidad de la faena y contrato mínimo con el aserradero).\n\nSe busca el calendario de cosecha que maximice el valor presente de lo cosechado.",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Una empresa forestal debe programar la cosecha de seis rodales durante tres períodos. Cada rodal se cosecha completo y a lo más una vez en el horizonte. El volumen cosechable (m³) depende del período en que se coseche, ya que el bosque sigue creciendo:"
+   },
+   {
+    "type": "table",
+    "caption": "Volumen cosechable (m³)",
+    "headers": [
+     "Rodal",
+     "Período 1",
+     "Período 2",
+     "Período 3"
+    ],
+    "rows": [
+     [
+      "R1",
+      "200",
+      "220",
+      "240"
+     ],
+     [
+      "R2",
+      "300",
+      "320",
+      "340"
+     ],
+     [
+      "R3",
+      "250",
+      "270",
+      "290"
+     ],
+     [
+      "R4",
+      "180",
+      "200",
+      "220"
+     ],
+     [
+      "R5",
+      "350",
+      "380",
+      "400"
+     ],
+     [
+      "R6",
+      "220",
+      "240",
+      "260"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "El valor de cada m³ cosechado, ya descontado a valor presente, es de US$ 40, 38 y 36 en los períodos 1, 2 y 3, respectivamente."
+   },
+   {
+    "type": "p",
+    "text": "Por razones ambientales, dos rodales vecinos no pueden cosecharse en el mismo período. Los pares de rodales vecinos son: (R1,R2), (R2,R3), (R2,R4), (R3,R5), (R4,R5) y (R5,R6). Además, el volumen total cosechado en cada período debe estar entre 400 y 800 m³ (capacidad de la faena y contrato mínimo con el aserradero)."
+   },
+   {
+    "type": "p",
+    "text": "Se busca el calendario de cosecha que maximice el valor presente de lo cosechado."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Rodal",
+    "Período 1",
+    "Período 2",
+    "Período 3"
+   ],
+   "rows": [
+    [
+     "R1",
+     "200",
+     "220",
+     "240"
+    ],
+    [
+     "R2",
+     "300",
+     "320",
+     "340"
+    ],
+    [
+     "R3",
+     "250",
+     "270",
+     "290"
+    ],
+    [
+     "R4",
+     "180",
+     "200",
+     "220"
+    ],
+    [
+     "R5",
+     "350",
+     "380",
+     "400"
+    ],
+    [
+     "R6",
+     "220",
+     "240",
+     "260"
+    ]
+   ]
+  },
+  "domain": "agriculture",
+  "type": "MIP",
+  "difficulty": "hard",
+  "model_class": "Binario",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: rodales; períodos; pares de rodales vecinos {(1,2), (2,3), (2,4), (3,5), (4,5), (5,6)}."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: x_{it} ∈ {0,1}: 1 si el rodal i se cosecha en el período t."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Cosecha a lo más una vez; Adyacencia; Volumen mínimo por período; Volumen máximo por período; Naturaleza."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- i ∈ {1,…,6}: rodales.\n- t ∈ {1,2,3}: períodos.\n- A: pares de rodales vecinos {(1,2), (2,3), (2,4), (3,5), (4,5), (5,6)}.\nParámetros:\n- v_{it}: volumen cosechable del rodal i en el período t (tabla).\n- π_{t}: valor del m³ (40; 38; 36). b_{it} = π_{t} v_{it}: beneficio de cosechar i en t.\n- Volumen mínimo 400 y máximo 800 por período.\nVariables de decisión:\n- x_{it} ∈ {0,1}: 1 si el rodal i se cosecha en el período t.",
+   "objective": "max Z = Σ_{i=1}^{6} Σ_{t=1}^{3} π_{t} v_{it} x_{it}",
+   "constraints": "R1. Cosecha a lo más una vez: Σ_{t} x_{it} ≤ 1, para cada i\nR2. Adyacencia: x_{it} + x_{jt} ≤ 1, para cada (i,j) ∈ A y cada t\nR3. Volumen mínimo por período: Σ_{i} v_{it} x_{it} ≥ 400, para cada t\nR4. Volumen máximo por período: Σ_{i} v_{it} x_{it} ≤ 800, para cada t\nR5. Naturaleza: x_{it} ∈ {0,1}",
+   "classification": "Programación Entera Binaria (0-1). Cada decisión es si un rodal se cosecha o no en un período dado; los volúmenes están determinados por esa decisión, por lo que no hay variables continuas.",
+   "notes": "El modelo permite no cosechar algunos rodales (la restricción es ≤ 1). Si se exigiera cosechar todos, la restricción sería = 1."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ },
+ {
+  "order_index": 30,
+  "title": "Diseño de una red de distribución en dos niveles",
+  "topic": "Diseño de redes integrado (caso integrador)",
+  "description": "Una embotelladora produce en dos plantas (P1 y P2) y abastece a cuatro clientes mayoristas (K1 a K4) a través de centros de distribución (CD). Evalúa abrir hasta tres CD candidatos (D1, D2 y D3). Cada producto debe pasar por un CD: las plantas no despachan directo a los clientes.\n\nPor razones de continuidad operacional, deben abrirse al menos dos CD. Si un cliente no recibe parte de su demanda, la empresa incurre en una penalización de $ 60 por unidad no entregada. Los CD no mantienen inventario de un mes a otro.\n\nSe desea decidir qué CD abrir y cómo fluye el producto por la red para minimizar el costo total mensual (fijos, producción, transporte y penalizaciones).",
+  "blocks": [
+   {
+    "type": "p",
+    "text": "Una embotelladora produce en dos plantas (P1 y P2) y abastece a cuatro clientes mayoristas (K1 a K4) a través de centros de distribución (CD). Evalúa abrir hasta tres CD candidatos (D1, D2 y D3). Cada producto debe pasar por un CD: las plantas no despachan directo a los clientes."
+   },
+   {
+    "type": "table",
+    "caption": "Plantas",
+    "headers": [
+     "Planta",
+     "Capacidad (u/mes)",
+     "Costo de producción ($/u)"
+    ],
+    "rows": [
+     [
+      "P1",
+      "500",
+      "20"
+     ],
+     [
+      "P2",
+      "400",
+      "24"
+     ]
+    ]
+   },
+   {
+    "type": "table",
+    "caption": "Centros de distribución candidatos",
+    "headers": [
+     "CD",
+     "Costo fijo ($/mes)",
+     "Capacidad (u/mes)"
+    ],
+    "rows": [
+     [
+      "D1",
+      "5.000",
+      "450"
+     ],
+     [
+      "D2",
+      "4.000",
+      "350"
+     ],
+     [
+      "D3",
+      "6.000",
+      "600"
+     ]
+    ]
+   },
+   {
+    "type": "table",
+    "caption": "Costo de transporte planta → CD ($/u)",
+    "headers": [
+     "Planta",
+     "D1",
+     "D2",
+     "D3"
+    ],
+    "rows": [
+     [
+      "P1",
+      "3",
+      "5",
+      "4"
+     ],
+     [
+      "P2",
+      "6",
+      "2",
+      "5"
+     ]
+    ]
+   },
+   {
+    "type": "table",
+    "caption": "Costo de transporte CD → cliente ($/u)",
+    "headers": [
+     "CD",
+     "K1",
+     "K2",
+     "K3",
+     "K4"
+    ],
+    "rows": [
+     [
+      "D1",
+      "4",
+      "6",
+      "5",
+      "8"
+     ],
+     [
+      "D2",
+      "7",
+      "3",
+      "6",
+      "4"
+     ],
+     [
+      "D3",
+      "5",
+      "4",
+      "3",
+      "6"
+     ]
+    ]
+   },
+   {
+    "type": "table",
+    "caption": "Demanda mensual de los clientes (unidades)",
+    "headers": [
+     "Cliente",
+     "K1",
+     "K2",
+     "K3",
+     "K4"
+    ],
+    "rows": [
+     [
+      "Demanda",
+      "150",
+      "200",
+      "180",
+      "120"
+     ]
+    ]
+   },
+   {
+    "type": "p",
+    "text": "Por razones de continuidad operacional, deben abrirse al menos dos CD. Si un cliente no recibe parte de su demanda, la empresa incurre en una penalización de $ 60 por unidad no entregada. Los CD no mantienen inventario de un mes a otro."
+   },
+   {
+    "type": "p",
+    "text": "Se desea decidir qué CD abrir y cómo fluye el producto por la red para minimizar el costo total mensual (fijos, producción, transporte y penalizaciones)."
+   }
+  ],
+  "data_table": {
+   "headers": [
+    "Planta",
+    "Capacidad (u/mes)",
+    "Costo de producción ($/u)"
+   ],
+   "rows": [
+    [
+     "P1",
+     "500",
+     "20"
+    ],
+    [
+     "P2",
+     "400",
+     "24"
+    ]
+   ]
+  },
+  "domain": "logistics",
+  "type": "MIP",
+  "difficulty": "hard",
+  "model_class": "PLM",
+  "ra_ids": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "hints": [
+   {
+    "order": 1,
+    "text": "Antes de escribir fórmulas, responde: ¿qué decisiones puede tomar quien administra este problema? Cada decisión distinta suele convertirse en una familia de variables. Índices que probablemente necesitarás: plantas; CD candidatos; clientes."
+   },
+   {
+    "order": 2,
+    "text": "Variables de decisión sugeridas: y_{j} ∈ {0,1}: 1 si se abre el CD j.  |  x_{ij} ≥ 0: unidades enviadas de la planta i al CD j.  |  z_{jk} ≥ 0: unidades enviadas del CD j al cliente k.  |  w_{k} ≥ 0: demanda no atendida del cliente k."
+   },
+   {
+    "order": 3,
+    "text": "Verifica que tu modelo contenga restricciones sobre: Capacidad de plantas; Conservación en cada CD; Capacidad y apertura del CD; Demanda de clientes; Mínimo de CD abiertos; Naturaleza."
+   }
+  ],
+  "reference_solution": {
+   "variables": "Conjuntos e índices:\n- i ∈ {1,2}: plantas.\n- j ∈ {1,2,3}: CD candidatos.\n- k ∈ {1,…,4}: clientes.\nParámetros:\n- S_{i}: capacidad de planta (500; 400). q_{i}: costo de producción (20; 24).\n- F_{j}: costo fijo del CD (5.000; 4.000; 6.000). K_{j}: capacidad (450; 350; 600).\n- t_{ij}: transporte planta→CD. s_{jk}: transporte CD→cliente. d_{k}: demanda (150; 200; 180; 120). π = 60: penalización por unidad no entregada.\nVariables de decisión:\n- y_{j} ∈ {0,1}: 1 si se abre el CD j.\n- x_{ij} ≥ 0: unidades enviadas de la planta i al CD j.\n- z_{jk} ≥ 0: unidades enviadas del CD j al cliente k.\n- w_{k} ≥ 0: demanda no atendida del cliente k.",
+   "objective": "min Z = Σ_{j} F_{j} y_{j} + Σ_{i} Σ_{j} (q_{i} + t_{ij}) x_{ij} + Σ_{j} Σ_{k} s_{jk} z_{jk} + 60 Σ_{k} w_{k}",
+   "constraints": "R1. Capacidad de plantas: Σ_{j} x_{ij} ≤ S_{i}, para cada i\nR2. Conservación en cada CD: Σ_{i} x_{ij} = Σ_{k} z_{jk}, para cada j\nR3. Capacidad y apertura del CD: Σ_{k} z_{jk} ≤ K_{j} y_{j}, para cada j\nR4. Demanda de clientes: Σ_{j} z_{jk} + w_{k} = d_{k}, para cada k\nR5. Mínimo de CD abiertos: Σ_{j} y_{j} ≥ 2\nR6. Naturaleza: y_{j} ∈ {0,1}; x_{ij}, z_{jk}, w_{k} ≥ 0",
+   "classification": "Programación Lineal Mixta (PLM). La apertura de cada CD es binaria; los flujos entre plantas, CD y clientes, así como la demanda no atendida, son continuos.",
+   "notes": "Ejercicio integrador: combina costos fijos, capacidades, conservación de flujo en dos niveles, demanda insatisfecha y una restricción lógica de mínimo de instalaciones."
+  },
+  "request": "Formule el modelo de optimización completo (conjuntos, parámetros, variables de decisión, función objetivo y restricciones) e indique de qué tipo es (lineal, entero, binario o mixto), justificando su clasificación."
+ }
+]

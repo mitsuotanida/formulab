@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import api from "@/lib/api";
 import { getStoredUser } from "@/lib/auth";
-import { LEVEL_NAMES, DIFFICULTY_LABELS, TYPE_LABELS, type Exercise } from "@/lib/types";
+import { LEVEL_NAMES, DIFFICULTY_LABELS, TIER_ICONS, type Exercise, type Quota, type TierStatus } from "@/lib/types";
 
 interface Analytics { total_students: number; total_submissions: number; avg_score: number; total_exercises: number; }
 
@@ -31,6 +31,8 @@ export default function DashboardPage() {
   const router = useRouter();
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
+  const [quota, setQuota] = useState<Quota | null>(null);
+  const [tiers, setTiers] = useState<TierStatus[]>([]);
   const [loading, setLoading] = useState(true);
   const [resending, setResending] = useState(false);
   const [resentOk, setResentOk] = useState(false);
@@ -48,6 +50,8 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (!user) { router.replace("/login"); return; }
+    api.get("/submissions/quota").then((r) => setQuota(r.data)).catch(() => {});
+    api.get("/exercises/progress").then((r) => setTiers(r.data.tiers)).catch(() => {});
     Promise.all([
       api.get("/exercises?page=1&per_page=4"),
       user.role === "teacher" ? api.get("/admin/analytics").catch(() => ({ data: null })) : Promise.resolve({ data: null }),
@@ -104,6 +108,30 @@ export default function DashboardPage() {
         </div>
       </div>
 
+      {user.role === "student" && !user.guide_completed && (
+        <Link href="/guia" className="card-hover block border-primary/40 bg-primary/5">
+          <p className="font-semibold">📘 Empieza por la guía de formulación</p>
+          <p className="text-sm text-foreground-muted mt-1">En 15 minutos repasas índices, sumatorias, variables, función objetivo y restricciones. →</p>
+        </Link>
+      )}
+
+      {user.role === "student" && (
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div className="card text-center">
+            <p className="text-foreground-muted text-xs">Intervenciones de hoy</p>
+            <p className={`text-3xl font-bold font-mono mt-1 ${quota && quota.remaining === 0 ? "text-destructive" : "text-accent"}`}>{quota ? `${quota.remaining}/${quota.limit}` : "—"}</p>
+          </div>
+          {tiers.map((t) => (
+            <div key={t.key} className={`card ${t.unlocked ? "" : "opacity-60"}`}>
+              <p className="text-sm font-medium">{TIER_ICONS[t.key]} {t.label} {!t.unlocked && "🔒"}</p>
+              <p className="text-xs text-foreground-muted mt-1">{t.passed}/{t.total} aprobados</p>
+              <div className="h-1.5 bg-surface-2 rounded-full mt-2 overflow-hidden"><div className="h-full bg-primary rounded-full" style={{ width: `${t.total ? (t.passed / t.total) * 100 : 0}%` }} /></div>
+              {!t.unlocked && t.requires_tier_label && <p className="text-[11px] text-accent-warn mt-2">Aprueba {t.required_passed} de {t.requires_tier_label} ({t.current_passed}/{t.required_passed})</p>}
+            </div>
+          ))}
+        </div>
+      )}
+
       {user.role === "teacher" && analytics && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
@@ -125,7 +153,7 @@ export default function DashboardPage() {
 
       <div>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold">Ejercicios Recientes</h2>
+          <h2 className="text-lg font-semibold">Tu camino de ejercicios</h2>
           <Link href="/exercises" className="text-primary text-sm hover:text-primary-light transition-colors">Ver todos →</Link>
         </div>
         {loading ? (
@@ -145,7 +173,6 @@ export default function DashboardPage() {
                   )}
                 </div>
                 <div className="flex gap-2 flex-wrap">
-                  <span className="badge-type">{TYPE_LABELS[ex.type]}</span>
                   <span className={`badge-difficulty-${ex.difficulty}`}>{DIFFICULTY_LABELS[ex.difficulty]}</span>
                 </div>
               </Link>

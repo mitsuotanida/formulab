@@ -24,6 +24,8 @@ class UserOut(BaseModel):
     level: int
     streak: int
     last_active_date: Optional[date]
+    guide_completed_at: Optional[datetime] = None
+    research_consent: bool = False
     created_at: datetime
     badges: List[BadgeOut] = []
 

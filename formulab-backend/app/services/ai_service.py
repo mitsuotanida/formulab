@@ -1,8 +1,14 @@
 import json
+import re
+import time
 import anthropic
 from app.config import settings
+from app.prompts.evaluate_formulation import PROMPT_VERSION
 
 _client: anthropic.Anthropic | None = None
+
+MAX_COMPONENT = {"variables": 25, "objective": 25, "constraints": 40, "classification": 10}
+CODE_RE = re.compile(r"^[VOCKN]\d{2}$")
 
 
 def _get_client() -> anthropic.Anthropic:
@@ -10,6 +16,17 @@ def _get_client() -> anthropic.Anthropic:
     if _client is None:
         _client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
     return _client
+
+
+def extract_json(text: str) -> dict:
+    """Extrae el primer objeto JSON de la respuesta (tolera ```json ... ``` y texto alrededor)."""
+    text = text.strip()
+    if text.startswith("```"):
+        text = re.sub(r"^```(?:json)?", "", text).rstrip("`").strip()
+    start, end = text.find("{"), text.rfind("}")
+    if start == -1 or end == -1 or end < start:
+        raise ValueError("La IA no devolvió JSON")
+    return json.loads(text[start:end + 1])
 
 
 def generate_exercise(
@@ -22,36 +39,107 @@ def generate_exercise(
     from app.prompts.generate_exercise import SYSTEM_PROMPT, build_generation_messages
     messages = build_generation_messages(exercise_type, domain, difficulty, ra_focus, custom_context)
     response = _get_client().messages.create(
-        model="claude-sonnet-4-6",
+        model=settings.ai_model,
         max_tokens=2000,
         system=SYSTEM_PROMPT,
         messages=messages,
     )
-    text = response.content[0].text.strip()
-    if text.startswith("```"):
-        text = text.split("```")[1]
-        if text.startswith("json"):
-            text = text[4:]
-    return json.loads(text)
+    return extract_json(response.content[0].text)
+
+
+def _clamp_int(value, lo: int, hi: int) -> int:
+    try:
+        v = int(round(float(value)))
+    except (TypeError, ValueError):
+        v = 0
+    return max(lo, min(hi, v))
+
+
+def _str(value, limit: int = 1500) -> str:
+    return str(value or "").strip()[:limit]
+
+
+def _str_list(value, max_items: int, limit: int = 600) -> list[str]:
+    if not isinstance(value, list):
+        return []
+    return [_str(v, limit) for v in value if str(v or "").strip()][:max_items]
+
+
+def normalize_feedback(raw: dict) -> dict:
+    """Valida y normaliza la respuesta de la IA. El puntaje total SIEMPRE es la suma de los componentes."""
+    fb: dict = {}
+    total = 0
+    for key, mx in MAX_COMPONENT.items():
+        comp = raw.get(key) if isinstance(raw.get(key), dict) else {}
+        score = _clamp_int(comp.get("score"), 0, mx)
+        total += score
+        fb[key] = {"score": score, "max": mx, "comment": _str(comp.get("comment"))}
+    fb["score"] = total
+
+    errors = []
+    for e in (raw.get("errors") or [])[:5]:
+        if not isinstance(e, dict):
+            continue
+        code = _str(e.get("code"), 4).upper()
+        errors.append({
+            "code": code if CODE_RE.match(code) else "N01",
+            "severity": e.get("severity") if e.get("severity") in ("alta", "media", "baja") else "media",
+            "where": _str(e.get("where"), 200),
+            "what": _str(e.get("what")),
+            "why": _str(e.get("why")),
+            "how_to_fix": _str(e.get("how_to_fix")),
+        })
+    fb["errors"] = errors
+    codes = [c for c in _str_list(raw.get("error_codes"), 12, 4) if CODE_RE.match(c.upper())]
+    fb["error_codes"] = sorted({c.upper() for c in codes} | {e["code"] for e in errors})
+
+    fb["overall"] = _str(raw.get("overall"), 1200)
+    fb["strengths"] = _str_list(raw.get("strengths"), 3)
+    fb["priority_fixes"] = [re.sub(r"^\s*\d+[.)]\s*", "", x) for x in _str_list(raw.get("priority_fixes"), 3)]
+    fb["hints"] = _str_list(raw.get("hints"), 3)
+    fb["next_step"] = _str(raw.get("next_step"), 500)
+    fb["classification_ok"] = bool(raw.get("classification_ok"))
+    fb["confidence"] = raw.get("confidence") if raw.get("confidence") in ("alta", "media", "baja") else "media"
+    fb["needs_human_review"] = bool(raw.get("needs_human_review"))
+    return fb
 
 
 def evaluate_formulation(
-    exercise_description: str,
-    data_table: dict | None,
+    *,
+    statement_text: str,
     reference_solution: dict,
     student_submission: str,
-) -> dict:
+    level_label: str = "Básico",
+    attempt_number: int = 1,
+    previous_attempts: list[dict] | None = None,
+) -> tuple[dict, dict]:
+    """Evalúa la formulación. Devuelve (feedback_normalizado, metadatos_de_la_llamada)."""
     from app.prompts.evaluate_formulation import EVALUATION_SYSTEM_PROMPT, build_evaluation_messages
-    messages = build_evaluation_messages(exercise_description, data_table, reference_solution, student_submission)
-    response = _get_client().messages.create(
-        model="claude-sonnet-4-6",
-        max_tokens=1500,
-        system=EVALUATION_SYSTEM_PROMPT,
-        messages=messages,
+    messages = build_evaluation_messages(
+        "", None, reference_solution, student_submission,
+        level_label=level_label, attempt_number=attempt_number,
+        previous_attempts=previous_attempts, statement_text=statement_text,
     )
-    text = response.content[0].text.strip()
-    if text.startswith("```"):
-        text = text.split("```")[1]
-        if text.startswith("json"):
-            text = text[4:]
-    return json.loads(text)
+    last_error: Exception | None = None
+    for attempt in (1, 2):          # un reintento si la IA devuelve JSON inválido
+        t0 = time.monotonic()
+        response = _get_client().messages.create(
+            model=settings.ai_model,
+            max_tokens=settings.ai_max_tokens,
+            temperature=0.2,
+            system=EVALUATION_SYSTEM_PROMPT,
+            messages=messages,
+        )
+        latency_ms = int((time.monotonic() - t0) * 1000)
+        try:
+            fb = normalize_feedback(extract_json(response.content[0].text))
+            usage = getattr(response, "usage", None)
+            meta = {
+                "model": settings.ai_model, "prompt_version": PROMPT_VERSION, "latency_ms": latency_ms,
+                "llm_calls": attempt,
+                "input_tokens": getattr(usage, "input_tokens", None), "output_tokens": getattr(usage, "output_tokens", None),
+            }
+            return fb, meta
+        except (ValueError, json.JSONDecodeError) as e:
+            last_error = e
+    raise RuntimeError(f"La IA devolvió una respuesta inválida: {last_error}")

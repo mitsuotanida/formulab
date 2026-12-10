@@ -7,6 +7,7 @@ class RegisterRequest(BaseModel):
     name: str
     password: str
     nickname: Optional[str] = None
+    research_consent: bool = False
 
 
 class LoginRequest(BaseModel):
@@ -41,6 +42,8 @@ class UserBasic(BaseModel):
     level: int
     streak: int
     is_verified: bool = True
+    guide_completed: bool = False
+    research_consent: bool = False
 
     class Config:
         from_attributes = True

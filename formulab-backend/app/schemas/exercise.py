@@ -13,6 +13,10 @@ class ExerciseCreate(BaseModel):
     title: str
     description: str
     data_table: Optional[DataTable] = None
+    blocks: Optional[List[Dict[str, Any]]] = None
+    topic: Optional[str] = None
+    order_index: int = 0
+    model_class: Optional[str] = None
     domain: str
     type: str
     difficulty: str
@@ -33,11 +37,16 @@ class ExerciseUpdate(BaseModel):
     title: Optional[str] = None
     description: Optional[str] = None
     data_table: Optional[DataTable] = None
+    blocks: Optional[List[Dict[str, Any]]] = None
+    topic: Optional[str] = None
+    order_index: Optional[int] = None
+    model_class: Optional[str] = None
     domain: Optional[str] = None
     type: Optional[str] = None
     difficulty: Optional[str] = None
     ra_ids: Optional[List[int]] = None
     hints: Optional[List[Dict[str, Any]]] = None
+    reference_solution: Optional[Dict[str, str]] = None
     is_active: Optional[bool] = None
 
 
@@ -46,6 +55,8 @@ class ExerciseOut(BaseModel):
     title: str
     description: str
     data_table: Optional[Dict] = None
+    topic: Optional[str] = None
+    order_index: int = 0
     domain: str
     type: str
     difficulty: str
@@ -55,6 +66,7 @@ class ExerciseOut(BaseModel):
     created_at: datetime
     user_best_score: Optional[int] = None
     user_attempts: int = 0
+    locked: bool = False
 
     class Config:
         from_attributes = True
@@ -62,6 +74,7 @@ class ExerciseOut(BaseModel):
 
 class ExerciseDetail(ExerciseOut):
     hints: List[Dict] = []
+    blocks: Optional[List[Dict[str, Any]]] = None
 
 
 class ExerciseListResponse(BaseModel):

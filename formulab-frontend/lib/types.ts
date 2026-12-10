@@ -13,6 +13,10 @@ export interface Exercise {
   created_at: string;
   user_best_score?: number | null;
   user_attempts: number;
+  topic?: string | null;
+  order_index?: number;
+  locked?: boolean;
+  blocks?: Array<{ type: "p"; text: string } | { type: "table"; caption?: string; headers: string[]; rows: string[][] }> | null;
 }
 
 export interface FeedbackComponent {
@@ -28,6 +32,11 @@ export interface SubmissionFeedback {
   constraints: FeedbackComponent;
   classification: FeedbackComponent;
   hints: string[];
+  strengths?: string[];
+  errors?: Array<{ code: string; severity: string; where: string; what: string; why: string; how_to_fix: string }>;
+  priority_fixes?: string[];
+  next_step?: string;
+  classification_ok?: boolean | null;
 }
 
 export interface Submission {
@@ -36,6 +45,8 @@ export interface Submission {
   score?: number;
   xp_earned: number;
   hints_used: number;
+  attempt_number?: number;
+  xp_breakdown?: Record<string, number> | null;
   evaluation_status: "pending" | "evaluating" | "complete" | "error";
   feedback?: SubmissionFeedback;
   badges_earned: Array<{ id: number; name: string; icon: string }>;
@@ -106,3 +117,26 @@ export const DOMAIN_LABELS: Record<string, string> = {
   production: "Producción", logistics: "Logística", agriculture: "Agricultura",
   finance: "Finanzas", inventory: "Inventario", energy: "Energía", generic: "General",
 };
+
+export interface Quota {
+  limit: number | null;
+  used: number;
+  remaining: number | null;
+  unlimited: boolean;
+  resets_at: string;
+  timezone: string;
+}
+
+export interface TierStatus {
+  key: "easy" | "medium" | "hard";
+  label: string;
+  unlocked: boolean;
+  requires_tier: string | null;
+  requires_tier_label: string | null;
+  required_passed: number;
+  current_passed: number;
+  total: number;
+  passed: number;
+}
+
+export const TIER_ICONS: Record<string, string> = { easy: "🌱", medium: "🔥", hard: "🏔️" };

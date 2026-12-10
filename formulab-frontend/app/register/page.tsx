@@ -8,6 +8,7 @@ import { storeSession } from "@/lib/auth";
 export default function RegisterPage() {
   const router = useRouter();
   const [form, setForm] = useState({ name: "", nickname: "", email: "", password: "", confirm: "" });
+  const [consent, setConsent] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [registered, setRegistered] = useState(false);
@@ -26,6 +27,7 @@ export default function RegisterPage() {
         nickname: form.nickname.trim() || undefined,
         email: form.email,
         password: form.password,
+        research_consent: consent,
       });
       storeSession(data.access_token, data.refresh_token, data.user);
       setRegistered(true);
@@ -57,8 +59,8 @@ export default function RegisterPage() {
               Haz clic en el enlace para activar tu cuenta.
             </p>
             <p className="text-foreground-muted text-xs">Si no ves el correo, revisa tu carpeta de spam.</p>
-            <button onClick={() => router.replace("/dashboard")} className="btn-primary w-full">
-              Continuar al dashboard
+            <button onClick={() => router.replace("/guia")} className="btn-primary w-full">
+              Continuar a la guía de formulación
             </button>
           </div>
         ) : (
@@ -92,6 +94,10 @@ export default function RegisterPage() {
               <label className="text-sm text-foreground-muted mb-1.5 block">Confirmar contraseña</label>
               <input type="password" name="confirm" value={form.confirm} onChange={handleChange} placeholder="••••••••" required className="input" />
             </div>
+            <label className="flex items-start gap-3 text-xs text-foreground-muted cursor-pointer">
+              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
+              <span>Acepto que mis resultados de práctica, <strong>sin mi nombre ni correo</strong>, se usen con fines de investigación educativa. Es voluntario y no afecta mi nota ni mi acceso (opcional).</span>
+            </label>
             <button type="submit" disabled={loading} className="btn-primary w-full mt-2">
               {loading ? "Creando cuenta..." : "Crear cuenta"}
             </button>

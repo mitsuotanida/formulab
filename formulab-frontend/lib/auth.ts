@@ -10,12 +10,20 @@ export interface User {
   level: number;
   streak: number;
   is_verified: boolean;
+  guide_completed?: boolean;
+  research_consent?: boolean;
 }
 
 export function getStoredUser(): User | null {
   if (typeof window === "undefined") return null;
   const raw = localStorage.getItem("formulab_user");
   return raw ? JSON.parse(raw) : null;
+}
+
+export function patchStoredUser(patch: Partial<User>) {
+  const u = getStoredUser();
+  if (u) localStorage.setItem("formulab_user", JSON.stringify({ ...u, ...patch }));
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("formulab:user"));
 }
 
 export function storeSession(accessToken: string, refreshToken: string, user: User) {

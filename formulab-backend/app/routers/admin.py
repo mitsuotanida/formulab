@@ -53,3 +53,57 @@ def export_ra(_: User = Depends(require_teacher), db: Session = Depends(get_db))
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=formulab_ra_report.csv"},
     )
+
+
+# ---------------------------------------------------------------------------
+# Monitoreo del desempeño y datos de investigación
+# ---------------------------------------------------------------------------
+import uuid as _uuid
+from fastapi import HTTPException, Query
+from app.services import analytics_service
+
+
+def _csv_response(content: bytes, filename: str) -> StreamingResponse:
+    return StreamingResponse(io.BytesIO(content), media_type="text/csv",
+                             headers={"Content-Disposition": f"attachment; filename={filename}"})
+
+
+@router.get("/students/overview")
+def students_overview(_: User = Depends(require_teacher), db: Session = Depends(get_db)):
+    """Una fila por estudiante con sus métricas de desempeño y comportamiento."""
+    return analytics_service.students_overview(db)
+
+
+@router.get("/students/{user_id}/detail")
+def student_detail(user_id: _uuid.UUID, _: User = Depends(require_teacher), db: Session = Depends(get_db)):
+    user = db.query(User).filter(User.id == user_id, User.role == "student").first()
+    if not user:
+        raise HTTPException(404, "Estudiante no encontrado")
+    return analytics_service.student_detail(db, user)
+
+
+@router.get("/research/summary")
+def research_summary(_: User = Depends(require_teacher), db: Session = Depends(get_db)):
+    """Indicadores de la cohorte: curva de aprendizaje, errores frecuentes, dificultad por ejercicio, uso horario."""
+    data = analytics_service.cohort_research(db)
+    data["error_labels"] = analytics_service.ERROR_LABELS
+    return data
+
+
+@router.get("/export/submissions")
+def export_submissions(
+    anonymize: bool = Query(True), consent_only: bool = Query(True), include_text: bool = Query(False),
+    _: User = Depends(require_teacher), db: Session = Depends(get_db),
+):
+    """Dataset largo (una fila por envío). Por defecto anónimo y solo con consentimiento."""
+    from app.services.export_service import export_submissions_dataset_csv
+    return _csv_response(export_submissions_dataset_csv(db, anonymize, consent_only, include_text), "formulab_dataset_envios.csv")
+
+
+@router.get("/export/students-research")
+def export_students_research(
+    anonymize: bool = Query(True), consent_only: bool = Query(True),
+    _: User = Depends(require_teacher), db: Session = Depends(get_db),
+):
+    from app.services.export_service import export_students_research_csv
+    return _csv_response(export_students_research_csv(db, anonymize, consent_only), "formulab_dataset_estudiantes.csv")

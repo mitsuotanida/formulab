@@ -104,11 +104,12 @@ export default function AdminPage() {
         </>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         {[
-          { href: "/admin/students", title: "Ver Estudiantes", desc: "Progreso individual, RA por alumno", icon: "👥" },
+          { href: "/admin/students", title: "Desempeño de estudiantes", desc: "Métricas por alumno y línea de tiempo", icon: "👥" },
+          { href: "/admin/research", title: "Investigación", desc: "Curva de aprendizaje, errores y datasets", icon: "🔬" },
           { href: "/admin/exercises", title: "Gestionar Ejercicios", desc: "Crear, editar y generar con IA", icon: "📋" },
-          { href: "/admin/analytics", title: "Analítica Completa", desc: "Heatmap de RAs por estudiante", icon: "📊" },
+          { href: "/admin/analytics", title: "Analítica de RA", desc: "Heatmap de RAs por estudiante", icon: "📊" },
         ].map((item) => (
           <Link key={item.href} href={item.href} className="card-hover">
             <span className="text-3xl">{item.icon}</span>

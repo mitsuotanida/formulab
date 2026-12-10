@@ -40,6 +40,25 @@ def update_me(body: UserUpdate, user: User = Depends(get_user), db: Session = De
     return UserOut.model_validate(user)
 
 
+@router.post("/me/guide-complete", response_model=UserOut)
+def complete_guide(user: User = Depends(get_user), db: Session = Depends(get_db)):
+    """Marca la guía de formulación como leída (se invoca al final de la guía)."""
+    from datetime import datetime, timezone
+    if user.guide_completed_at is None:
+        user.guide_completed_at = datetime.now(timezone.utc)
+        db.commit()
+        db.refresh(user)
+    return UserOut.model_validate(user)
+
+
+@router.patch("/me/consent", response_model=UserOut)
+def set_consent(research_consent: bool, user: User = Depends(get_user), db: Session = Depends(get_db)):
+    user.research_consent = research_consent
+    db.commit()
+    db.refresh(user)
+    return UserOut.model_validate(user)
+
+
 @router.get("/leaderboard", response_model=LeaderboardResponse)
 def leaderboard(
     period: str = Query("all_time", pattern="^(weekly|all_time)$"),

@@ -16,13 +16,14 @@ def _user_basic(user) -> UserBasic:
         id=str(user.id), name=user.name, nickname=user.nickname,
         email=user.email, role=user.role, xp=user.xp, level=user.level,
         streak=user.streak, is_verified=user.is_verified,
+        guide_completed=user.guide_completed_at is not None, research_consent=user.research_consent,
     )
 
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
 def register(body: RegisterRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
     try:
-        user = auth_service.register_user(db, body.email, body.name, body.password, body.nickname)
+        user = auth_service.register_user(db, body.email, body.name, body.password, body.nickname, body.research_consent)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     # Send verification email in the background (non-blocking)

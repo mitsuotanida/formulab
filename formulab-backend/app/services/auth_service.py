@@ -25,7 +25,7 @@ def _hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def register_user(db: Session, email: str, name: str, password: str, nickname: str | None = None) -> User:
+def register_user(db: Session, email: str, name: str, password: str, nickname: str | None = None, research_consent: bool = False) -> User:
     existing = db.query(User).filter(User.email == email).first()
     if existing:
         raise ValueError("Email ya registrado")
@@ -36,6 +36,7 @@ def register_user(db: Session, email: str, name: str, password: str, nickname: s
         name=name,
         password_hash=hash_password(password),
         nickname=nickname or None,
+        research_consent=research_consent,
         is_verified=False,
         verification_token=token,
         verification_token_expires=expires,
