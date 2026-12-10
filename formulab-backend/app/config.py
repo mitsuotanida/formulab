@@ -11,6 +11,7 @@ class Settings(BaseSettings):
     refresh_token_expire_days: int = 30
     cors_origins: List[str] = ["http://localhost:3000", "https://formulabs.vercel.app"]
     environment: str = "development"
+    vercel: str = ""                           # Vercel define VERCEL=1 en sus funciones
     resend_api_key: str = ""
     frontend_url: str = "http://localhost:3000"
     from_email: str = "FormuLab <noreply@formulab.app>"
@@ -18,6 +19,7 @@ class Settings(BaseSettings):
     # --- IA ---
     ai_model: str = "claude-sonnet-4-6"
     ai_max_tokens: int = 3000
+    ai_timeout_seconds: int = 50               # debe quedar bajo el maxDuration de la función (60 s)
 
     # --- Reglas del juego ---
     daily_submission_limit: int = 5            # intervenciones (envíos a la IA) por estudiante y día
@@ -35,6 +37,11 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         extra = "ignore"
+
+
+    @property
+    def serverless(self) -> bool:
+        return bool(self.vercel)
 
 
 settings = Settings()

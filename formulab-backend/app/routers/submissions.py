@@ -1,4 +1,5 @@
 import uuid
+from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
 from sqlalchemy.orm import Session
 from app.config import settings
@@ -13,6 +14,7 @@ from app.schemas.submission import (
 )
 from app.services import quota_service, progression_service, submission_service
 from app.services.time_service import today_local
+from app.utils.tasks import run_task
 
 router = APIRouter(prefix="/submissions", tags=["submissions"])
 
@@ -44,6 +46,25 @@ def _out(sub: Submission, with_feedback: bool = True) -> SubmissionOut:
         badges_earned=[BadgeEarned(**b) for b in meta.get("badges", [])],
         level_up=meta.get("level_up"), created_at=sub.created_at,
     )
+
+
+STALE_PENDING_SECONDS = 150
+
+
+def _expire_if_stale(db: Session, sub: Submission) -> None:
+    """Un envío que sigue 'pending' tras 150 s (p. ej. la función se cortó por tiempo) pasa a error y no consume cuota."""
+    if sub.evaluation_status != "pending" or not sub.created_at:
+        return
+    age = (datetime.now(timezone.utc) - sub.created_at).total_seconds()
+    if age > STALE_PENDING_SECONDS:
+        sub.evaluation_status = "error"
+        sub.feedback = {
+            "overall": "La evaluación tardó demasiado y se canceló. Esta vez NO se descontó de tus intervenciones diarias: intenta nuevamente.",
+            "variables": {"score": 0, "max": 25, "comment": ""}, "objective": {"score": 0, "max": 25, "comment": ""},
+            "constraints": {"score": 0, "max": 40, "comment": ""}, "classification": {"score": 0, "max": 10, "comment": ""}, "hints": [],
+        }
+        sub.ai_meta = {"error": "timeout"}
+        db.commit()
 
 
 @router.get("/quota", response_model=QuotaOut)
@@ -87,7 +108,8 @@ def submit_formulation(
     db.commit()
     db.refresh(sub)
 
-    background_tasks.add_task(submission_service.evaluate_submission, sub.id)
+    # En Vercel la evaluación se hace antes de responder (60 s máx.); en otros servidores, en segundo plano.
+    run_task(background_tasks, submission_service.evaluate_submission, sub.id)
 
     quota_after = quota_service.get_quota(db, user)
     return SubmissionPending(
@@ -111,4 +133,5 @@ def get_submission(submission_id: uuid.UUID, user: User = Depends(get_user), db:
         raise HTTPException(404, "Submission no encontrada")
     if sub.user_id != user.id and user.role != "teacher":
         raise HTTPException(403, "Sin acceso")
+    _expire_if_stale(db, sub)
     return _out(sub)

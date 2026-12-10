@@ -196,3 +196,37 @@ def test_guide_completion_flag(client, student):
     assert client.get(f"{API}/users/me", headers=student["headers"]).json()["guide_completed_at"] is None
     r = client.post(f"{API}/users/me/guide-complete", headers=student["headers"])
     assert r.status_code == 200 and r.json()["guide_completed_at"]
+
+
+# ---------------- serverless (Vercel) ----------------
+def test_stale_pending_submission_expires_and_frees_quota(client, student, exercises, fake_ai, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from app.database import SessionLocal
+    from app.models.submission import Submission
+    from app.services import submission_service
+    monkeypatch.setattr(submission_service, "evaluate_submission", lambda sid: None)    # la función "se cortó"
+    r = submit(client, student, exercises["easy"][0])
+    sid = r.json()["submission_id"]
+    assert client.get(f"{API}/submissions/quota", headers=student["headers"]).json()["remaining"] == 4
+    db = SessionLocal()
+    sub = db.query(Submission).filter(Submission.id == sid).first()
+    sub.created_at = datetime.now(timezone.utc) - timedelta(seconds=400)
+    db.commit()
+    db.close()
+    assert client.get(f"{API}/submissions/quota", headers=student["headers"]).json()["remaining"] == 5
+    assert client.get(f"{API}/submissions/{sid}", headers=student["headers"]).json()["evaluation_status"] == "error"
+
+
+def test_inline_mode_evaluates_before_responding(client, student, exercises, fake_ai, monkeypatch):
+    from app.config import settings
+    monkeypatch.setattr(settings, "vercel", "1")                      # simula el entorno de Vercel
+    r = submit(client, student, exercises["easy"][0])
+    assert r.status_code == 202
+    assert client.get(f"{API}/submissions/{r.json()['submission_id']}", headers=student["headers"]).json()["evaluation_status"] == "complete"
+
+
+def test_vercel_entrypoint_exposes_app():
+    import importlib, sys
+    sys.path.insert(0, ".")
+    mod = importlib.import_module("api.index")
+    assert any(route.path == "/health" for route in mod.app.routes)

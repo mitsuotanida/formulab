@@ -14,7 +14,7 @@ CODE_RE = re.compile(r"^[VOCKN]\d{2}$")
 def _get_client() -> anthropic.Anthropic:
     global _client
     if _client is None:
-        _client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
+        _client = anthropic.Anthropic(api_key=settings.anthropic_api_key, timeout=settings.ai_timeout_seconds, max_retries=0)
     return _client
 
 
@@ -121,7 +121,10 @@ def evaluate_formulation(
         previous_attempts=previous_attempts, statement_text=statement_text,
     )
     last_error: Exception | None = None
-    for attempt in (1, 2):          # un reintento si la IA devuelve JSON inválido
+    started = time.monotonic()
+    for attempt in (1, 2):          # un reintento si la IA devuelve JSON inválido (solo si queda tiempo)
+        if attempt == 2 and time.monotonic() - started > settings.ai_timeout_seconds / 2:
+            break
         t0 = time.monotonic()
         response = _get_client().messages.create(
             model=settings.ai_model,

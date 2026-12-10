@@ -100,32 +100,34 @@ python seeds/run_seeds.py     # agrega/actualiza los 30 ejercicios (idempotente)
 
 ---
 
-## 4. Despliegue en Railway
+## 4. Despliegue: Vercel (frontend y API) + Supabase (base de datos)
 
-1. Crear cuenta en [railway.app](https://railway.app)
-2. Crear nuevo proyecto → "New Project"
-3. Agregar **PostgreSQL** como plugin
-4. Crear servicio `formulab-backend`:
-   - Conectar repositorio o subir directorio `formulab-backend/`
-   - Variables de entorno a configurar:
-     ```
-     DATABASE_URL        ← auto-inyectado desde plugin PostgreSQL
-     ANTHROPIC_API_KEY   ← tu clave
-     SECRET_KEY          ← 64 chars hex
-     REFRESH_SECRET_KEY  ← 64 chars hex
-     CORS_ORIGINS        ← https://tu-frontend.up.railway.app
-     ```
-5. Crear servicio `formulab-frontend`:
-   - Conectar directorio `formulab-frontend/`
-   - Variables de entorno:
-     ```
-     NEXT_PUBLIC_API_URL ← https://tu-backend.up.railway.app/api/v1
-     ```
-6. El `railway.toml` del backend ejecuta automáticamente las migraciones y el seed.
+Sin Render ni Railway. Son **dos proyectos de Vercel** del mismo repositorio.
 
-Costo estimado: ~$10-15 USD/mes (plan Hobby).
+**A. Base de datos (Supabase)**
+1. Project Settings → Database → Connection string → **Session pooler** (puerto 5432). Esa es tu `DATABASE_URL`.
+2. Aplica el esquema y los ejercicios una vez desde tu equipo (o con el workflow `Migrar base de datos` de GitHub Actions):
+   ```bash
+   cd formulab-backend
+   set DATABASE_URL=<session pooler>        # PowerShell: $env:DATABASE_URL="..."
+   set TEACHER_PASSWORD=<clave del profesor>
+   alembic upgrade head
+   python seeds/run_seeds.py
+   ```
+   Para que el workflow funcione, crea los secretos `DATABASE_URL` y `TEACHER_PASSWORD` en GitHub (Settings → Secrets → Actions).
 
----
+**B. API (proyecto Vercel nuevo, p. ej. `formulabs-api`)**
+- Root Directory: `formulab-backend` · Framework: Other. Vercel detecta `api/index.py` y `vercel.json`.
+- Variables de entorno: `DATABASE_URL` (para la API usa el **Transaction pooler**, puerto 6543), `SECRET_KEY`, `REFRESH_SECRET_KEY` (64 hex cada una), `ANTHROPIC_API_KEY`, `TEACHER_PASSWORD`, `CORS_ORIGINS` (`["https://formulabs.vercel.app"]`), `FRONTEND_URL` (`https://formulabs.vercel.app`), `ENVIRONMENT=production`, y opcional `RESEND_API_KEY`.
+- Settings → Deployment Protection → desactiva **Vercel Authentication** para producción (si no, el navegador recibe 401).
+- La evaluación con IA se hace dentro de la petición (≈30 s; límite configurado: 60 s).
+
+**C. Frontend (proyecto Vercel `formulabs`)**
+- Root Directory: `formulab-frontend`.
+- Variable `NEXT_PUBLIC_API_URL` = `https://<tu-api>.vercel.app/api/v1` y redespliega (se incorpora al compilar).
+- Desactiva también **Vercel Authentication** en producción.
+
+Verificación: abre `https://<tu-api>.vercel.app/health` (debe responder `{"status":"ok"}`) y luego entra al frontend.
 
 ## 5. Estructura del proyecto
 

@@ -1,4 +1,5 @@
 from sqlalchemy import create_engine
+from sqlalchemy.pool import NullPool
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
 from app.config import settings
 
@@ -17,7 +18,12 @@ def _normalize_db_url(url: str) -> str:
     return url
 
 
-engine = create_engine(_normalize_db_url(settings.database_url), pool_pre_ping=True)
+# En serverless cada invocación abre y cierra su conexión (NullPool): el pooler de Supabase administra las conexiones.
+engine = create_engine(
+    _normalize_db_url(settings.database_url),
+    pool_pre_ping=True,
+    **({"poolclass": NullPool} if settings.serverless else {}),
+)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 

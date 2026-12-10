@@ -7,6 +7,7 @@ from app.schemas.auth import (
 )
 from app.services import auth_service
 from app.services import email_service
+from app.utils.tasks import run_task
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -27,8 +28,8 @@ def register(body: RegisterRequest, background_tasks: BackgroundTasks, db: Sessi
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     # Send verification email in the background (non-blocking)
-    background_tasks.add_task(
-        email_service.send_verification_email,
+    run_task(
+        background_tasks, email_service.send_verification_email,
         user.email, user.name, user.verification_token,
     )
     _, access_token, refresh_token = auth_service.login_user(db, body.email, body.password)
@@ -81,7 +82,7 @@ def resend_verification(body: ForgotPasswordRequest, background_tasks: Backgroun
     if result:
         from app.models.user import User
         user = db.query(User).filter(User.email == body.email).first()
-        background_tasks.add_task(email_service.send_verification_email, body.email, user.name, result)
+        run_task(background_tasks, email_service.send_verification_email, body.email, user.name, result)
     return MessageResponse(message="Si el email está registrado y sin verificar, recibirás un nuevo enlace")
 
 
@@ -92,7 +93,7 @@ def forgot_password(body: ForgotPasswordRequest, background_tasks: BackgroundTas
     result = auth_service.request_password_reset(db, body.email)
     if result:
         token, name = result
-        background_tasks.add_task(email_service.send_reset_email, body.email, name, token)
+        run_task(background_tasks, email_service.send_reset_email, body.email, name, token)
     return MessageResponse(message="Si el email está registrado, recibirás las instrucciones para restablecer tu contraseña")
 
 
