@@ -5,19 +5,20 @@ from app.database import get_db
 from app.middleware.auth_middleware import get_user, require_teacher
 from app.models.user import User
 from app.schemas.exercise import ExerciseOut, ExerciseDetail, ExerciseListResponse, ExerciseCreate, ExerciseGenerateRequest, ExerciseUpdate
-from app.services import exercise_service, ai_service
+from app.services import exercise_service, ai_service, progression_service
 
 router = APIRouter(prefix="/exercises", tags=["exercises"])
 
 
-def _build_out(row: dict) -> ExerciseOut:
+def _build_out(row: dict, reveal_type: bool = True) -> ExerciseOut:
     ex = row["exercise"]
     return ExerciseOut(
         id=ex.id, title=ex.title, description=ex.description,
-        data_table=ex.data_table, domain=ex.domain, type=ex.type,
+        data_table=ex.data_table, domain=ex.domain, type=ex.type if reveal_type else "—",
         difficulty=ex.difficulty, ra_ids=ex.ra_ids or [], ai_generated=ex.ai_generated,
         hints_count=row["hints_count"], created_at=ex.created_at,
         user_best_score=row["user_best_score"], user_attempts=row["user_attempts"],
+        topic=ex.topic, order_index=ex.order_index, locked=row.get("locked", False),
     )
 
 
@@ -28,32 +29,45 @@ def list_exercises(
     domain: str | None = Query(None),
     ra_id: int | None = Query(None),
     page: int = Query(1, ge=1),
-    per_page: int = Query(12, ge=1, le=50),
+    per_page: int = Query(12, ge=1, le=100),
     user: User = Depends(get_user),
     db: Session = Depends(get_db),
 ):
-    rows, total = exercise_service.get_exercises(db, user.id, type, difficulty, domain, ra_id, page, per_page)
-    return ExerciseListResponse(data=[_build_out(r) for r in rows], total=total)
+    rows, total = exercise_service.get_exercises(db, user, type, difficulty, domain, ra_id, page, per_page)
+    reveal = user.role == "teacher"      # al estudiante no se le revela el tipo: clasificar el modelo es parte del ejercicio
+    return ExerciseListResponse(data=[_build_out(r, reveal) for r in rows], total=total)
+
+
+@router.get("/progress")
+def my_progress(user: User = Depends(get_user), db: Session = Depends(get_db)):
+    """Estado de los tres niveles (Básico / Intermedio / Avanzado) y qué falta para desbloquearlos."""
+    return {"tiers": progression_service.tier_status(db, user)}
 
 
 @router.get("/{exercise_id}", response_model=ExerciseDetail)
 def get_exercise(exercise_id: uuid.UUID, user: User = Depends(get_user), db: Session = Depends(get_db)):
-    row = exercise_service.get_exercise_by_id(db, exercise_id, user.id)
+    row = exercise_service.get_exercise_by_id(db, exercise_id, user)
     if not row:
         raise HTTPException(404, "Ejercicio no encontrado")
+    if row["locked"]:
+        raise HTTPException(403, "Este nivel aún está bloqueado. Aprueba más ejercicios del nivel anterior.")
     ex = row["exercise"]
     return ExerciseDetail(
         id=ex.id, title=ex.title, description=ex.description,
-        data_table=ex.data_table, domain=ex.domain, type=ex.type,
+        data_table=ex.data_table, domain=ex.domain, type=ex.type if user.role == "teacher" else "—",
         difficulty=ex.difficulty, ra_ids=ex.ra_ids or [], ai_generated=ex.ai_generated,
         hints_count=row["hints_count"], created_at=ex.created_at,
         user_best_score=row["user_best_score"], user_attempts=row["user_attempts"],
-        hints=ex.hints or [],
+        hints=[{"order": h.get("order")} for h in (ex.hints or [])],
+        blocks=ex.blocks, topic=ex.topic, order_index=ex.order_index, locked=False,
     )
 
 
 @router.get("/{exercise_id}/hints")
 def get_hint(exercise_id: uuid.UUID, order: int = Query(1, ge=1), user: User = Depends(get_user), db: Session = Depends(get_db)):
+    row = exercise_service.get_exercise_by_id(db, exercise_id, user)
+    if not row or row["locked"]:
+        raise HTTPException(403, "Ejercicio no disponible")
     hint = exercise_service.get_hint(db, exercise_id, order)
     if not hint:
         raise HTTPException(404, "Pista no encontrada")
@@ -65,6 +79,7 @@ def create_exercise(body: ExerciseCreate, teacher: User = Depends(require_teache
     ex = exercise_service.create_exercise(db, {
         "title": body.title, "description": body.description,
         "data_table": body.data_table.model_dump() if body.data_table else None,
+        "blocks": body.blocks, "topic": body.topic, "order_index": body.order_index, "model_class": body.model_class,
         "domain": body.domain, "type": body.type, "difficulty": body.difficulty,
         "ra_ids": body.ra_ids, "hints": body.hints,
         "reference_solution": body.reference_solution,

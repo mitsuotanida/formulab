@@ -1,3 +1,5 @@
+import json
+import os
 from sqlalchemy.orm import Session
 from app.models.exercise import Exercise
 
@@ -125,22 +127,48 @@ EXERCISES = [
 ]
 
 
+def _load_course_exercises() -> list[dict]:
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "exercises_curso30.json")
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
 def seed_exercises(db: Session, teacher_id) -> None:
-    for ex_data in EXERCISES:
+    """Carga los 15 ejercicios históricos y los 30 del camino escalado (Básico → Intermedio → Avanzado).
+
+    Es idempotente: si el título ya existe, actualiza los campos nuevos (orden, tema, enunciado, pauta, pistas).
+    """
+    # 1) Banco histórico del curso: aparece después del camino escalado dentro de cada nivel.
+    for n, ex_data in enumerate(EXERCISES, start=1):
         existing = db.query(Exercise).filter(Exercise.title == ex_data["title"]).first()
         if not existing:
             db.add(Exercise(
-                title=ex_data["title"],
-                description=ex_data["description"],
-                data_table=ex_data.get("data_table"),
-                domain=ex_data["domain"],
-                type=ex_data["type"],
-                difficulty=ex_data["difficulty"],
-                ra_ids=ex_data["ra_ids"],
-                hints=ex_data.get("hints", []),
-                reference_solution=ex_data.get("reference_solution"),
-                ai_generated=False,
-                created_by=teacher_id,
+                title=ex_data["title"], description=ex_data["description"], data_table=ex_data.get("data_table"),
+                domain=ex_data["domain"], type=ex_data["type"], difficulty=ex_data["difficulty"], ra_ids=ex_data["ra_ids"],
+                hints=ex_data.get("hints", []), reference_solution=ex_data.get("reference_solution"),
+                order_index=500 + n, ai_generated=False, created_by=teacher_id,
             ))
+        elif not existing.order_index:
+            existing.order_index = 500 + n
     db.commit()
-    print(f"✓ {len(EXERCISES)} ejercicios seeded")
+    print(f"✓ {len(EXERCISES)} ejercicios históricos")
+
+    # 2) Camino escalado de 30 ejercicios (guía del curso).
+    course = _load_course_exercises()
+    created = updated = 0
+    for d in course:
+        fields = dict(
+            description=d["description"], data_table=d["data_table"], blocks=d["blocks"], topic=d["topic"],
+            order_index=d["order_index"], model_class=d["model_class"], domain=d["domain"], type=d["type"],
+            difficulty=d["difficulty"], ra_ids=d["ra_ids"], hints=d["hints"], reference_solution=d["reference_solution"],
+        )
+        existing = db.query(Exercise).filter(Exercise.title == d["title"]).first()
+        if existing:
+            for k, v in fields.items():
+                setattr(existing, k, v)
+            updated += 1
+        else:
+            db.add(Exercise(title=d["title"], ai_generated=False, created_by=teacher_id, **fields))
+            created += 1
+    db.commit()
+    print(f"✓ Camino escalado: {created} creados, {updated} actualizados (total {len(course)})")

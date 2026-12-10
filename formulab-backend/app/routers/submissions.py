@@ -1,69 +1,54 @@
 import uuid
-from datetime import date
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
 from sqlalchemy.orm import Session
-from app.database import get_db, SessionLocal
-from app.middleware.auth_middleware import get_user, require_teacher
+from app.config import settings
+from app.database import get_db
+from app.middleware.auth_middleware import get_user
 from app.models.user import User
 from app.models.submission import Submission
 from app.models.exercise import Exercise
-from app.schemas.submission import SubmissionCreate, SubmissionOut, SubmissionPending, SubmissionFeedback, FeedbackComponent, BadgeEarned
+from app.schemas.submission import (
+    SubmissionCreate, SubmissionOut, SubmissionPending, SubmissionFeedback,
+    FeedbackComponent, BadgeEarned, QuotaOut,
+)
+from app.services import quota_service, progression_service, submission_service
+from app.services.time_service import today_local
 
 router = APIRouter(prefix="/submissions", tags=["submissions"])
 
 
-def _evaluate_in_background(submission_id: uuid.UUID) -> None:
-    db = SessionLocal()
-    try:
-        sub = db.query(Submission).filter(Submission.id == submission_id).first()
-        if not sub:
-            return
-        ex = db.query(Exercise).filter(Exercise.id == sub.exercise_id).first()
-        user = db.query(User).filter(User.id == sub.user_id).first()
-        if not ex or not user:
-            return
+def _feedback_out(f: dict | None) -> SubmissionFeedback | None:
+    if not f:
+        return None
+    empty = lambda mx: FeedbackComponent(score=0, max=mx, comment="")  # noqa: E731
+    return SubmissionFeedback(
+        overall=f.get("overall", ""),
+        variables=FeedbackComponent(**f["variables"]) if "variables" in f else empty(25),
+        objective=FeedbackComponent(**f["objective"]) if "objective" in f else empty(25),
+        constraints=FeedbackComponent(**f["constraints"]) if "constraints" in f else empty(40),
+        classification=FeedbackComponent(**f["classification"]) if "classification" in f else empty(10),
+        hints=f.get("hints", []), strengths=f.get("strengths", []), errors=f.get("errors", []),
+        priority_fixes=f.get("priority_fixes", []), next_step=f.get("next_step", ""),
+        classification_ok=f.get("classification_ok"),
+    )
 
-        from app.services import ai_service
-        feedback_data = ai_service.evaluate_formulation(
-            exercise_description=ex.description,
-            data_table=ex.data_table,
-            reference_solution=ex.reference_solution or {},
-            student_submission=sub.content,
-        )
 
-        score = feedback_data.get("score", 0)
-        sub.score = score
-        sub.feedback = feedback_data
-        sub.evaluation_status = "complete"
+def _out(sub: Submission, with_feedback: bool = True) -> SubmissionOut:
+    meta = sub.ai_meta or {}
+    return SubmissionOut(
+        id=sub.id, exercise_id=sub.exercise_id, score=sub.score, xp_earned=sub.xp_earned,
+        hints_used=sub.hints_used, attempt_number=sub.attempt_number,
+        evaluation_status=sub.evaluation_status,
+        feedback=_feedback_out(sub.feedback) if with_feedback else None,
+        xp_breakdown=meta.get("xp_breakdown"),
+        badges_earned=[BadgeEarned(**b) for b in meta.get("badges", [])],
+        level_up=meta.get("level_up"), created_at=sub.created_at,
+    )
 
-        from app.services.gamification_service import update_streak, calculate_xp, apply_xp_and_level, check_badges
-        update_streak(user, date.today())
 
-        is_first = db.query(Submission).filter(
-            Submission.user_id == user.id,
-            Submission.evaluation_status == "complete",
-            Submission.id != submission_id,
-        ).count() == 0
-
-        xp_earned = calculate_xp(ex.difficulty, score, sub.hints_used, user.streak, is_first)
-        sub.xp_earned = xp_earned
-
-        leveled_up, new_level_name = apply_xp_and_level(user, xp_earned)
-
-        from app.services.ra_service import update_ra_tracking
-        update_ra_tracking(db, user, ex.ra_ids or [], score)
-
-        newly_earned_badges = check_badges(db, user, sub, ex.type)
-        db.commit()
-    except Exception as e:
-        db = SessionLocal()
-        sub = db.query(Submission).filter(Submission.id == submission_id).first()
-        if sub:
-            sub.evaluation_status = "error"
-            sub.feedback = {"overall": f"Error en evaluación: {str(e)}", "variables": {"score": 0, "max": 25, "comment": ""}, "objective": {"score": 0, "max": 25, "comment": ""}, "constraints": {"score": 0, "max": 40, "comment": ""}, "classification": {"score": 0, "max": 10, "comment": ""}, "hints": []}
-            db.commit()
-    finally:
-        db.close()
+@router.get("/quota", response_model=QuotaOut)
+def my_quota(user: User = Depends(get_user), db: Session = Depends(get_db)):
+    return quota_service.get_quota(db, user)
 
 
 @router.post("", status_code=202)
@@ -73,29 +58,50 @@ def submit_formulation(
     user: User = Depends(get_user),
     db: Session = Depends(get_db),
 ):
-    ex = db.query(Exercise).filter(Exercise.id == body.exercise_id, Exercise.is_active == True).first()
+    ex = db.query(Exercise).filter(Exercise.id == body.exercise_id, Exercise.is_active == True).first()  # noqa: E712
     if not ex:
         raise HTTPException(404, "Ejercicio no encontrado")
+    if not progression_service.is_unlocked(db, user, ex.difficulty):
+        raise HTTPException(403, "Este nivel aún está bloqueado. Aprueba más ejercicios del nivel anterior.")
 
+    # Serializa los envíos del mismo usuario para que la cuota diaria no se pueda saltar con requests simultáneos.
+    db.query(User).filter(User.id == user.id).with_for_update().first()
+    quota = quota_service.get_quota(db, user)
+    if not quota["unlimited"] and quota["remaining"] <= 0:
+        raise HTTPException(
+            status_code=429,
+            detail={"message": f"Llegaste al máximo de {quota['limit']} intervenciones de hoy. Vuelve mañana: tendrás {quota['limit']} nuevas.",
+                    "quota": quota},
+        )
+
+    previous = db.query(Submission).filter(
+        Submission.user_id == user.id, Submission.exercise_id == ex.id, Submission.evaluation_status != "error",
+    ).count()
     sub = Submission(
-        user_id=user.id,
-        exercise_id=body.exercise_id,
-        content=body.content,
-        hints_used=body.hints_used,
-        time_spent_sec=body.time_spent_sec,
+        user_id=user.id, exercise_id=ex.id, content=body.content.strip(),
+        hints_used=body.hints_used, time_spent_sec=body.time_spent_sec,
+        attempt_number=previous + 1, daily_index=quota["used"] + 1, local_date=today_local(),
         evaluation_status="pending",
     )
     db.add(sub)
     db.commit()
     db.refresh(sub)
 
-    background_tasks.add_task(_evaluate_in_background, sub.id)
+    background_tasks.add_task(submission_service.evaluate_submission, sub.id)
 
+    quota_after = quota_service.get_quota(db, user)
     return SubmissionPending(
-        submission_id=sub.id,
-        status="evaluating",
-        poll_url=f"/api/v1/submissions/{sub.id}",
+        submission_id=sub.id, status="evaluating", poll_url=f"/api/v1/submissions/{sub.id}",
+        attempt_number=sub.attempt_number, quota=quota_after,
     )
+
+
+@router.get("/exercise/{exercise_id}", response_model=list[SubmissionOut])
+def get_submissions_for_exercise(exercise_id: uuid.UUID, user: User = Depends(get_user), db: Session = Depends(get_db)):
+    subs = db.query(Submission).filter(
+        Submission.user_id == user.id, Submission.exercise_id == exercise_id,
+    ).order_by(Submission.created_at.desc()).all()
+    return [_out(s) for s in subs]
 
 
 @router.get("/{submission_id}", response_model=SubmissionOut)
@@ -105,40 +111,4 @@ def get_submission(submission_id: uuid.UUID, user: User = Depends(get_user), db:
         raise HTTPException(404, "Submission no encontrada")
     if sub.user_id != user.id and user.role != "teacher":
         raise HTTPException(403, "Sin acceso")
-
-    feedback_obj = None
-    if sub.feedback:
-        f = sub.feedback
-        feedback_obj = SubmissionFeedback(
-            overall=f.get("overall", ""),
-            variables=FeedbackComponent(**f["variables"]) if "variables" in f else FeedbackComponent(score=0, max=25, comment=""),
-            objective=FeedbackComponent(**f["objective"]) if "objective" in f else FeedbackComponent(score=0, max=25, comment=""),
-            constraints=FeedbackComponent(**f["constraints"]) if "constraints" in f else FeedbackComponent(score=0, max=40, comment=""),
-            classification=FeedbackComponent(**f["classification"]) if "classification" in f else FeedbackComponent(score=0, max=10, comment=""),
-            hints=f.get("hints", []),
-        )
-
-    return SubmissionOut(
-        id=sub.id,
-        exercise_id=sub.exercise_id,
-        score=sub.score,
-        xp_earned=sub.xp_earned,
-        hints_used=sub.hints_used,
-        evaluation_status=sub.evaluation_status,
-        feedback=feedback_obj,
-        badges_earned=[],
-        created_at=sub.created_at,
-    )
-
-
-@router.get("/exercise/{exercise_id}", response_model=list[SubmissionOut])
-def get_submissions_for_exercise(exercise_id: uuid.UUID, user: User = Depends(get_user), db: Session = Depends(get_db)):
-    subs = db.query(Submission).filter(
-        Submission.user_id == user.id,
-        Submission.exercise_id == exercise_id,
-    ).order_by(Submission.created_at.desc()).all()
-    return [SubmissionOut(
-        id=s.id, exercise_id=s.exercise_id, score=s.score,
-        xp_earned=s.xp_earned, hints_used=s.hints_used,
-        evaluation_status=s.evaluation_status, created_at=s.created_at,
-    ) for s in subs]
+    return _out(sub)

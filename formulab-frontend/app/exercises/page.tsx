@@ -1,134 +1,102 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import api from "@/lib/api";
-import { DIFFICULTY_LABELS, DOMAIN_LABELS, TYPE_LABELS, type Exercise } from "@/lib/types";
+import { getStoredUser } from "@/lib/auth";
+import { DOMAIN_LABELS, TIER_ICONS, type Exercise, type Quota, type TierStatus } from "@/lib/types";
 import { clsx } from "clsx";
 
-const TYPES = ["LP", "MIP", "NLP"];
-const DIFFICULTIES = ["easy", "medium", "hard"];
-const DOMAINS = ["production", "logistics", "agriculture", "finance", "inventory", "energy", "generic"];
+const TIER_TEXT: Record<string, string> = {
+  easy: "Estructuras clásicas: mezcla, dieta, transporte, asignación, mochila y turnos.",
+  medium: "Multiperíodo, costos fijos, lógica binaria, redes, minimax y metas.",
+  hard: "Ruteo, secuenciación, lotificación, descuentos por tramos y redes en dos niveles.",
+};
 
 export default function ExercisesPage() {
+  const router = useRouter();
+  const user = getStoredUser();
   const [exercises, setExercises] = useState<Exercise[]>([]);
-  const [total, setTotal] = useState(0);
+  const [tiers, setTiers] = useState<TierStatus[]>([]);
+  const [quota, setQuota] = useState<Quota | null>(null);
   const [loading, setLoading] = useState(true);
-  const [filters, setFilters] = useState({ type: "", difficulty: "", domain: "" });
-  const [page, setPage] = useState(1);
 
   useEffect(() => {
-    setLoading(true);
-    const params = new URLSearchParams({ page: String(page), per_page: "12" });
-    if (filters.type) params.set("type", filters.type);
-    if (filters.difficulty) params.set("difficulty", filters.difficulty);
-    if (filters.domain) params.set("domain", filters.domain);
-    api.get(`/exercises?${params}`).then((r) => {
-      setExercises(r.data.data);
-      setTotal(r.data.total);
-    }).finally(() => setLoading(false));
-  }, [filters, page]);
-
-  function setFilter(key: string, val: string) {
-    setFilters((f) => ({ ...f, [key]: f[key as keyof typeof f] === val ? "" : val }));
-    setPage(1);
-  }
+    if (user?.role === "student" && !user.guide_completed) { router.replace("/guia"); return; }
+    Promise.all([api.get("/exercises?per_page=100"), api.get("/exercises/progress"), api.get("/submissions/quota")])
+      .then(([e, p, q]) => { setExercises(e.data.data); setTiers(p.data.tiers); setQuota(q.data); })
+      .finally(() => setLoading(false));
+  }, []);
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
+    <div className="space-y-8 animate-fade-in">
+      <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <h1 className="text-2xl font-bold">Ejercicios</h1>
-          <p className="text-foreground-muted text-sm mt-1">{total} ejercicios disponibles</p>
+          <p className="text-foreground-muted text-sm mt-1">Un camino escalado: aprueba (≥ 70 pts) ejercicios de un nivel para desbloquear el siguiente.</p>
         </div>
-      </div>
-
-      <div className="card space-y-4">
-        <div>
-          <p className="text-xs text-foreground-muted uppercase tracking-wider mb-2">Tipo de modelo</p>
-          <div className="flex gap-2 flex-wrap">
-            {TYPES.map((t) => (
-              <button key={t} onClick={() => setFilter("type", t)}
-                className={clsx("px-3 py-1.5 rounded-lg text-sm font-medium border transition-all",
-                  filters.type === t ? "bg-primary/20 border-primary text-primary" : "border-border text-foreground-muted hover:border-primary/50"
-                )}>
-                {TYPE_LABELS[t]}
-              </button>
-            ))}
+        {quota && !quota.unlimited && (
+          <div className="card py-3 px-4 text-sm">
+            <span className="text-foreground-muted">Intervenciones de hoy: </span>
+            <strong className={quota.remaining === 0 ? "text-destructive" : "text-accent"}>{quota.remaining} / {quota.limit}</strong>
           </div>
-        </div>
-        <div>
-          <p className="text-xs text-foreground-muted uppercase tracking-wider mb-2">Dificultad</p>
-          <div className="flex gap-2">
-            {DIFFICULTIES.map((d) => (
-              <button key={d} onClick={() => setFilter("difficulty", d)}
-                className={clsx("px-3 py-1.5 rounded-lg text-sm font-medium border transition-all",
-                  filters.difficulty === d ? "bg-surface-2 border-foreground text-foreground" : "border-border text-foreground-muted hover:border-foreground/50"
-                )}>
-                {DIFFICULTY_LABELS[d]}
-              </button>
-            ))}
-          </div>
-        </div>
-        <div>
-          <p className="text-xs text-foreground-muted uppercase tracking-wider mb-2">Dominio</p>
-          <div className="flex gap-2 flex-wrap">
-            {DOMAINS.map((d) => (
-              <button key={d} onClick={() => setFilter("domain", d)}
-                className={clsx("px-3 py-1.5 rounded-lg text-sm font-medium border transition-all",
-                  filters.domain === d ? "bg-surface-2 border-foreground text-foreground" : "border-border text-foreground-muted hover:border-foreground/50"
-                )}>
-                {DOMAIN_LABELS[d]}
-              </button>
-            ))}
-          </div>
-        </div>
+        )}
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[...Array(6)].map((_, i) => <div key={i} className="card h-40 animate-pulse bg-surface-2" />)}
-        </div>
-      ) : exercises.length === 0 ? (
-        <div className="text-center py-16 text-foreground-muted">
-          <p className="text-4xl mb-3">📭</p>
-          <p>No se encontraron ejercicios con estos filtros</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {exercises.map((ex) => (
-            <Link key={ex.id} href={`/exercises/${ex.id}`} className="card-hover block space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">{[...Array(6)].map((_, i) => <div key={i} className="card h-36 animate-pulse bg-surface-2" />)}</div>
+      ) : tiers.map((tier) => {
+        const list = exercises.filter((e) => e.difficulty === tier.key);
+        const path = list.filter((e) => (e.order_index ?? 0) <= 30 && (e.order_index ?? 0) > 0);
+        const bank = list.filter((e) => !((e.order_index ?? 0) <= 30 && (e.order_index ?? 0) > 0));
+        const locked = !tier.unlocked;
+        const Card = ({ ex }: { ex: Exercise }) => {
+          const inner = (
+            <div className={clsx("card space-y-3 h-full", locked ? "opacity-50" : "card-hover")}>
               <div className="flex items-start justify-between gap-2">
-                <h3 className="font-medium text-sm line-clamp-2 flex-1">{ex.title}</h3>
-                {ex.user_best_score != null && (
-                  <div className={clsx("text-xs font-bold shrink-0 rounded-full w-8 h-8 flex items-center justify-center",
-                    ex.user_best_score >= 70 ? "bg-accent/20 text-accent" : "bg-accent-warn/20 text-accent-warn"
-                  )}>
-                    {ex.user_best_score}
-                  </div>
+                <div className="flex-1">
+                  {ex.order_index && ex.order_index <= 30 ? <p className="text-xs text-foreground-muted mb-1">Ejercicio {ex.order_index}</p> : null}
+                  <h3 className="font-medium text-sm line-clamp-2">{ex.title}</h3>
+                </div>
+                {locked ? <span>🔒</span> : ex.user_best_score != null && (
+                  <div className={clsx("text-xs font-bold shrink-0 rounded-full w-9 h-9 flex items-center justify-center",
+                    ex.user_best_score >= 70 ? "bg-accent/20 text-accent" : "bg-accent-warn/20 text-accent-warn")}>{ex.user_best_score}</div>
                 )}
               </div>
-              <p className="text-xs text-foreground-muted line-clamp-2">{ex.description}</p>
-              <div className="flex gap-2 flex-wrap pt-1">
-                <span className="badge-type">{TYPE_LABELS[ex.type]}</span>
-                <span className={`badge-difficulty-${ex.difficulty}`}>{DIFFICULTY_LABELS[ex.difficulty]}</span>
-                {ex.ai_generated && <span className="bg-purple-500/20 text-purple-400 text-xs font-medium px-2.5 py-1 rounded-full">IA</span>}
-              </div>
-              <div className="flex items-center justify-between text-xs text-foreground-muted pt-1">
+              {ex.topic && <p className="text-xs text-primary-light">{ex.topic}</p>}
+              <div className="flex items-center justify-between text-xs text-foreground-muted">
                 <span>{DOMAIN_LABELS[ex.domain]}</span>
                 <span>{ex.hints_count} pistas · {ex.user_attempts} intentos</span>
               </div>
-            </Link>
-          ))}
-        </div>
-      )}
-
-      {total > 12 && (
-        <div className="flex justify-center gap-2">
-          <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1} className="btn-secondary px-4 py-2 text-sm disabled:opacity-40">← Anterior</button>
-          <span className="px-4 py-2 text-sm text-foreground-muted">Página {page}</span>
-          <button onClick={() => setPage((p) => p + 1)} disabled={page * 12 >= total} className="btn-secondary px-4 py-2 text-sm disabled:opacity-40">Siguiente →</button>
-        </div>
-      )}
+            </div>
+          );
+          return locked ? <div>{inner}</div> : <Link href={`/exercises/${ex.id}`} className="block">{inner}</Link>;
+        };
+        return (
+          <section key={tier.key} className="space-y-4">
+            <div className="flex items-center justify-between gap-4 flex-wrap">
+              <div>
+                <h2 className="text-xl font-bold flex items-center gap-2">{TIER_ICONS[tier.key]} Nivel {tier.label} {locked && <span className="text-sm font-normal text-foreground-muted">🔒 bloqueado</span>}</h2>
+                <p className="text-sm text-foreground-muted">{TIER_TEXT[tier.key]}</p>
+              </div>
+              <div className="text-right text-xs text-foreground-muted">
+                <p>Aprobados en este nivel: <strong className="text-foreground">{tier.passed} / {tier.total}</strong></p>
+                {locked && tier.requires_tier_label && (
+                  <p className="text-accent-warn mt-1">Para abrirlo: aprueba {tier.required_passed} del nivel {tier.requires_tier_label} ({tier.current_passed}/{tier.required_passed})</p>
+                )}
+              </div>
+            </div>
+            <div className="h-1.5 bg-surface-2 rounded-full overflow-hidden"><div className="h-full bg-primary rounded-full" style={{ width: `${tier.total ? (tier.passed / tier.total) * 100 : 0}%` }} /></div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">{path.map((ex) => <Card key={ex.id} ex={ex} />)}</div>
+            {bank.length > 0 && (
+              <details className="group">
+                <summary className="text-sm text-foreground-muted cursor-pointer hover:text-foreground">Banco complementario del curso ({bank.length})</summary>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">{bank.map((ex) => <Card key={ex.id} ex={ex} />)}</div>
+              </details>
+            )}
+          </section>
+        );
+      })}
     </div>
   );
 }

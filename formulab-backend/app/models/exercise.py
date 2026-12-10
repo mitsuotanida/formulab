@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from sqlalchemy import String, Boolean, DateTime, ForeignKey, Text
+from sqlalchemy import String, Boolean, DateTime, ForeignKey, Text, Integer
 from sqlalchemy.dialects.postgresql import UUID, JSONB, ARRAY, INTEGER
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import Enum as SAEnum
@@ -27,6 +27,10 @@ class Exercise(Base):
         nullable=False
     )
     ra_ids: Mapped[list] = mapped_column(ARRAY(INTEGER), nullable=False, default=list)
+    order_index: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    topic: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    blocks: Mapped[list | None] = mapped_column(JSONB, nullable=True)
+    model_class: Mapped[str | None] = mapped_column(String(30), nullable=True)
     ai_generated: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     generation_params: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     hints: Mapped[list] = mapped_column(JSONB, nullable=False, default=list)

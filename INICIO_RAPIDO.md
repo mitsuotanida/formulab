@@ -41,7 +41,7 @@ createdb formulab          # o desde pgAdmin
 # Ejecutar migraciones
 alembic upgrade head
 
-# Cargar datos iniciales (15 ejercicios + badges + cuenta profesor)
+# Cargar datos iniciales (15 ejercicios históricos + 30 del camino escalado + badges + cuenta profesor)
 python seeds/run_seeds.py
 
 # Iniciar servidor
@@ -84,10 +84,21 @@ Frontend disponible en: http://localhost:3000
 | Campo    | Valor                    |
 |----------|--------------------------|
 | Email    | mtanidab@gmail.com       |
-| Password | FormuLab2026!            |
+| Password | Formulab2026!            |
 | Rol      | teacher (profesor)       |
 
 > **Importante:** Cambia la contraseña al primer ingreso desde tu perfil.
+>
+> Si tu base de datos YA tenía a este profesor con la contraseña anterior (`FormuLab2026!`), el seed no la pisa
+> (para no sobrescribir una clave que hayas cambiado). Para fijar `Formulab2026!` ejecuta una vez:
+> `RESET_TEACHER_PASSWORD=true python seeds/run_seeds.py` (en PowerShell: `$env:RESET_TEACHER_PASSWORD="true"; python seeds/run_seeds.py`).
+
+### Actualizar una base de datos existente
+```bash
+cd formulab-backend
+alembic upgrade head          # aplica 0002: guía, cuota diaria, escalado y variables de investigación
+python seeds/run_seeds.py     # agrega/actualiza los 30 ejercicios (idempotente)
+```
 
 ---
 
@@ -138,10 +149,42 @@ Costo estimado: ~$10-15 USD/mes (plan Hobby).
 | Función | Descripción |
 |---------|-------------|
 | **Login/Registro** | Cuentas de estudiante y profesor |
-| **Ejercicios** | 15 ejercicios base + generación ilimitada con IA |
+| **Guía de formulación** | Primera pantalla del estudiante: índices, sumatorias, variables, función objetivo, restricciones y clasificación (`/guia`) |
+| **Ejercicios escalados** | 30 ejercicios en 3 niveles (Básico → Intermedio → Avanzado) + 15 históricos; cada nivel se desbloquea aprobando (≥ 70) 5 básicos / 6 intermedios |
+| **Cómo jugar** | Explica la rúbrica de 100 puntos, el XP y la receta para el máximo puntaje (`/como-jugar`) |
+| **Límite diario** | Máximo 5 envíos a la IA por estudiante y día (hora de Chile). Un error técnico de la IA no descuenta |
 | **Formulación** | Editor de texto con notación matemática |
-| **Evaluación IA** | Claude evalúa variables, FO y restricciones (0-100 pts) |
+| **Evaluación IA** | Retroalimentación formativa (prompt v2.0, ver `PROMPT_RETROALIMENTACION_IA.md`): variables 25, FO 25, restricciones 40, clasificación 10; fortalezas, errores con código, correcciones prioritarias y siguiente paso |
 | **Gamificación** | XP, 6 niveles (Intern→Principal), 11 badges, streaks |
 | **Leaderboard** | Ranking semanal y total |
-| **Panel admin** | Heatmap de RAs, exportar CSV, generar ejercicios con IA |
-| **Export** | CSV con progreso de todos los estudiantes |
+| **Panel admin** | Desempeño por estudiante, línea de tiempo, heatmap de RAs, generar ejercicios con IA |
+| **Investigación** | `/admin/research`: curva de aprendizaje, errores frecuentes, dificultad real por ejercicio, uso por hora; datasets CSV anonimizados (solo con consentimiento) |
+| **Export** | CSV de estudiantes, RAs y datasets de investigación (un registro por envío y por estudiante) |
+
+
+---
+
+## 7. Pruebas
+
+Las pruebas usan una base de datos APARTE (nunca la de desarrollo) y una IA simulada:
+
+```bash
+cd formulab-backend
+createdb formulab_test
+set DATABASE_URL=postgresql://postgres:CLAVE@localhost:5432/formulab_test   # (PowerShell: $env:DATABASE_URL="...")
+alembic upgrade head
+set TEST_DATABASE_URL=%DATABASE_URL%
+python -m pytest tests -q
+```
+
+Para probar la interfaz completa sin gastar créditos de IA: `python tests/dev_server_fake_ai.py` (puerto 8000).
+
+## 8. Reglas del juego (configurables en `.env`)
+
+| Regla | Valor por defecto | Variable |
+|-------|-------------------|----------|
+| Envíos a la IA por día | 5 | `DAILY_SUBMISSION_LIMIT` |
+| Zona horaria del "día" | America/Santiago | `APP_TIMEZONE` |
+| Aprobados para abrir Intermedio / Avanzado | 5 básicos / 6 intermedios | `UNLOCK_MEDIUM_REQUIRED` / `UNLOCK_HARD_REQUIRED` |
+| Puntaje de aprobación | 70 | `PASS_SCORE` |
+| XP | Solo se premia mejorar el mejor puntaje del ejercicio (anti-farming) | — |

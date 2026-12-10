@@ -1,13 +1,16 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { getStoredUser, clearSession } from "@/lib/auth";
+import { clearSession } from "@/lib/auth";
+import { useStoredUser } from "@/lib/useUser";
 import { LEVEL_NAMES } from "@/lib/types";
 import { clsx } from "clsx";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: "⚡" },
+  { href: "/guia", label: "Guía de formulación", icon: "📘" },
   { href: "/exercises", label: "Ejercicios", icon: "📐" },
+  { href: "/como-jugar", label: "Cómo jugar", icon: "🎮" },
   { href: "/leaderboard", label: "Ranking", icon: "🏆" },
   { href: "/profile", label: "Mi Perfil", icon: "🎖️" },
 ];
@@ -16,13 +19,14 @@ const ADMIN_ITEMS = [
   { href: "/admin", label: "Panel Admin", icon: "🛠️" },
   { href: "/admin/exercises", label: "Gestionar ejercicios", icon: "📋" },
   { href: "/admin/students", label: "Estudiantes", icon: "👥" },
-  { href: "/admin/analytics", label: "Analítica", icon: "📊" },
+  { href: "/admin/analytics", label: "Analítica RA", icon: "📊" },
+  { href: "/admin/research", label: "Investigación", icon: "🔬" },
 ];
 
 export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const user = getStoredUser();
+  const user = useStoredUser();
 
   function handleLogout() {
     clearSession();

@@ -33,17 +33,37 @@ def get_level_name(level: int) -> str:
     return names.get(level, "Intern")
 
 
-def calculate_xp(difficulty: str, score: int, hints_used: int, streak: int, is_first: bool) -> int:
+def calculate_xp(
+    difficulty: str,
+    score: int,
+    prev_best: int,
+    hints_used: int,
+    prev_hints: int,
+    streak: int,
+    is_first_ever: bool,
+    first_of_day: bool,
+) -> tuple[int, dict]:
+    """XP de un envío. Solo se premia MEJORAR: repetir un puntaje ya logrado no entrega XP (anti-farming).
+
+    - XP por mejora = base(dificultad) x (puntaje nuevo - mejor puntaje previo) / 100
+    - Pistas: -15 XP por cada pista nueva usada respecto de envíos anteriores del mismo ejercicio
+    - Bonus perfecto (+50): solo la primera vez que se logra 100 en el ejercicio
+    - Bonus primer envío (+25): una única vez en la vida
+    - Bonus de racha (+10 por día de racha, máx. 5 días): una vez al día
+    """
     base = BASE_XP.get(difficulty, 50)
-    earned = round(base * score / 100)
-    earned -= hints_used * HINT_XP_COST
-    earned = max(earned, 0)
-    if score == 100:
-        earned += PERFECT_SCORE_BONUS
-    if is_first:
-        earned += FIRST_SUBMISSION_BONUS
-    earned += min(streak, MAX_STREAK_BONUS_DAYS) * STREAK_BONUS_PER_DAY
-    return earned
+    gain = max(0, score - prev_best)
+    score_xp = round(base * gain / 100)
+    hint_pen = HINT_XP_COST * max(0, hints_used - prev_hints)
+    improvement = max(0, score_xp - hint_pen)
+    perfect = PERFECT_SCORE_BONUS if (score == 100 and prev_best < 100) else 0
+    first = FIRST_SUBMISSION_BONUS if is_first_ever else 0
+    streak_bonus = min(streak, MAX_STREAK_BONUS_DAYS) * STREAK_BONUS_PER_DAY if first_of_day else 0
+    total = improvement + perfect + first + streak_bonus
+    return total, {
+        "score_xp": score_xp, "hint_penalty": hint_pen, "perfect_bonus": perfect,
+        "first_submission_bonus": first, "streak_bonus": streak_bonus, "total": total,
+    }
 
 
 def update_streak(user: User, today: date) -> bool:

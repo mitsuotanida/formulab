@@ -8,6 +8,7 @@ import { storeSession } from "@/lib/auth";
 export default function RegisterPage() {
   const router = useRouter();
   const [form, setForm] = useState({ name: "", email: "", password: "", confirm: "" });
+  const [consent, setConsent] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -20,9 +21,9 @@ export default function RegisterPage() {
     if (form.password !== form.confirm) { setError("Las contraseñas no coinciden"); return; }
     setLoading(true); setError("");
     try {
-      const { data } = await api.post("/auth/register", { name: form.name, email: form.email, password: form.password });
+      const { data } = await api.post("/auth/register", { name: form.name, email: form.email, password: form.password, research_consent: consent });
       storeSession(data.access_token, data.refresh_token, data.user);
-      router.replace("/dashboard");
+      router.replace("/guia");
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
       setError(msg || "Error al registrar usuario");
@@ -64,6 +65,10 @@ export default function RegisterPage() {
                 />
               </div>
             ))}
+            <label className="flex items-start gap-3 text-xs text-foreground-muted cursor-pointer">
+              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" />
+              <span>Acepto que mis resultados de práctica, <strong>sin mi nombre ni correo</strong>, se usen con fines de investigación educativa. Es voluntario y no afecta mi nota ni mi acceso (opcional).</span>
+            </label>
             <button type="submit" disabled={loading} className="btn-primary w-full mt-2">
               {loading ? "Creando cuenta..." : "Crear cuenta"}
             </button>
