@@ -269,7 +269,7 @@ export default function ExercisePage() {
 
       {submitting && (
         <div className="card text-center py-8"><div className="animate-spin text-4xl mb-4">⚙️</div>
-          <p className="font-medium">La IA está revisando tu formulación…</p><p className="text-foreground-muted text-sm mt-1">Puede tardar entre 20 y 60 segundos. No cierres esta página.</p></div>
+          <p className="font-medium">La IA está revisando tu formulación…</p><p className="text-foreground-muted text-sm mt-1">Suele tardar entre 10 y 30 segundos. No cierres esta página.</p></div>
       )}
 
       {submission?.evaluation_status === "complete" && fb && (

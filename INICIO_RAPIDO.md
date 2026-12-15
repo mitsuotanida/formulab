@@ -120,7 +120,7 @@ Sin Render ni Railway. Son **dos proyectos de Vercel** del mismo repositorio.
 - Root Directory: `formulab-backend` · Framework: Other. Vercel detecta `api/index.py` y `vercel.json`.
 - Variables de entorno: `DATABASE_URL` (para la API usa el **Transaction pooler**, puerto 6543), `SECRET_KEY`, `REFRESH_SECRET_KEY` (64 hex cada una), `ANTHROPIC_API_KEY`, `TEACHER_PASSWORD`, `CORS_ORIGINS` (`["https://formulabs.vercel.app"]`), `FRONTEND_URL` (`https://formulabs.vercel.app`), `ENVIRONMENT=production`, y opcional `RESEND_API_KEY`.
 - Settings → Deployment Protection → desactiva **Vercel Authentication** para producción (si no, el navegador recibe 401).
-- La evaluación con IA se hace dentro de la petición (≈30 s; límite configurado: 60 s).
+- La evaluación con IA se hace dentro de la petición (≈10–15 s con Sonnet 5.5; límite configurado: 60 s).
 
 **C. Frontend (proyecto Vercel `formulabs`)**
 - Root Directory: `formulab-frontend`.

@@ -17,8 +17,9 @@ class Settings(BaseSettings):
     from_email: str = "FormuLab <noreply@formulab.app>"
 
     # --- IA ---
-    ai_model: str = "claude-sonnet-4-6"
-    ai_max_tokens: int = 3000
+    ai_model: str = "claude-sonnet-5-5"
+    ai_effort: str = "low"                     # low | medium | high: profundidad de razonamiento (y costo) de la IA
+    ai_max_tokens: int = 6000                  # incluye los tokens de razonamiento
     ai_timeout_seconds: int = 50               # debe quedar bajo el maxDuration de la función (60 s)
 
     # --- Reglas del juego ---

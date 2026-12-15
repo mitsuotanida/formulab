@@ -230,3 +230,33 @@ def test_vercel_entrypoint_exposes_app():
     sys.path.insert(0, ".")
     mod = importlib.import_module("api.index")
     assert any(route.path == "/health" for route in mod.app.routes)
+
+
+# ---------------- adaptación a Sonnet 5.5 ----------------
+def test_response_text_skips_thinking_blocks_and_handles_refusal():
+    from types import SimpleNamespace as NS
+    ok = NS(stop_reason="end_turn", content=[NS(type="thinking", text=""), NS(type="text", text='{"a": 1}')])
+    assert ai_service.response_text(ok) == '{"a": 1}'
+    import pytest
+    with pytest.raises(RuntimeError):
+        ai_service.response_text(NS(stop_reason="refusal", content=[]))
+    with pytest.raises(ValueError):
+        ai_service.response_text(NS(stop_reason="end_turn", content=[NS(type="thinking", text="")]))
+
+
+def test_request_has_no_temperature_and_sets_effort(monkeypatch):
+    from types import SimpleNamespace as NS
+    seen = {}
+
+    class FakeMessages:
+        def create(self, **kw):
+            seen.update(kw)
+            body = '{"variables":{"score":10},"objective":{"score":10},"constraints":{"score":10},"classification":{"score":5}}'
+            return NS(stop_reason="end_turn", content=[NS(type="text", text=body)],
+                      usage=NS(input_tokens=5000, output_tokens=900, cache_read_input_tokens=3200, cache_creation_input_tokens=0))
+
+    monkeypatch.setattr(ai_service, "_get_client", lambda: NS(messages=FakeMessages()))
+    fb, meta = ai_service.evaluate_formulation(statement_text="x", reference_solution={}, student_submission="y")
+    assert "temperature" not in seen and seen["extra_body"]["output_config"]["effort"] == "low"
+    assert seen["system"][0]["cache_control"] == {"type": "ephemeral"} and seen["model"] == "claude-sonnet-5-5"
+    assert fb["score"] == 35 and meta["cache_read_tokens"] == 3200

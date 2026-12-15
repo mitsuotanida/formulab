@@ -18,6 +18,16 @@ def _get_client() -> anthropic.Anthropic:
     return _client
 
 
+def response_text(response) -> str:
+    """Texto de la respuesta. Con razonamiento activo, content[0] puede ser un bloque 'thinking': se unen solo los de texto."""
+    if getattr(response, "stop_reason", None) == "refusal":
+        raise RuntimeError("La IA rechazó la solicitud (refusal)")
+    text = "".join(b.text for b in response.content if getattr(b, "type", None) == "text")
+    if not text.strip():
+        raise ValueError("La IA no devolvió texto (stop_reason=%s)" % getattr(response, "stop_reason", None))
+    return text
+
+
 def extract_json(text: str) -> dict:
     """Extrae el primer objeto JSON de la respuesta (tolera ```json ... ``` y texto alrededor)."""
     text = text.strip()
@@ -40,11 +50,12 @@ def generate_exercise(
     messages = build_generation_messages(exercise_type, domain, difficulty, ra_focus, custom_context)
     response = _get_client().messages.create(
         model=settings.ai_model,
-        max_tokens=2000,
+        max_tokens=4000,
         system=SYSTEM_PROMPT,
         messages=messages,
+        extra_body={"output_config": {"effort": settings.ai_effort}},
     )
-    return extract_json(response.content[0].text)
+    return extract_json(response_text(response))
 
 
 def _clamp_int(value, lo: int, hi: int) -> int:
@@ -129,18 +140,22 @@ def evaluate_formulation(
         response = _get_client().messages.create(
             model=settings.ai_model,
             max_tokens=settings.ai_max_tokens,
-            temperature=0.2,
-            system=EVALUATION_SYSTEM_PROMPT,
+            # El prompt fijo va en caché: las siguientes correcciones leen esos tokens a una fracción del precio.
+            system=[{"type": "text", "text": EVALUATION_SYSTEM_PROMPT, "cache_control": {"type": "ephemeral"}}],
             messages=messages,
+            extra_body={"output_config": {"effort": settings.ai_effort}},
         )
         latency_ms = int((time.monotonic() - t0) * 1000)
         try:
-            fb = normalize_feedback(extract_json(response.content[0].text))
+            fb = normalize_feedback(extract_json(response_text(response)))
             usage = getattr(response, "usage", None)
             meta = {
                 "model": settings.ai_model, "prompt_version": PROMPT_VERSION, "latency_ms": latency_ms,
                 "llm_calls": attempt,
                 "input_tokens": getattr(usage, "input_tokens", None), "output_tokens": getattr(usage, "output_tokens", None),
+                "cache_read_tokens": getattr(usage, "cache_read_input_tokens", None),
+                "cache_write_tokens": getattr(usage, "cache_creation_input_tokens", None),
+                "stop_reason": getattr(response, "stop_reason", None),
             }
             return fb, meta
         except (ValueError, json.JSONDecodeError) as e:
