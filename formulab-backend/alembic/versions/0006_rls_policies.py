@@ -80,11 +80,11 @@ def upgrade() -> None:
     """)
 
     op.execute("""
-        CREATE OR REPLACE FUNCTION public.app_uid() RETURNS uuid LANGUAGE sql STABLE AS
+        CREATE OR REPLACE FUNCTION public.app_uid() RETURNS uuid LANGUAGE sql STABLE SET search_path = public, pg_temp AS
         $$ SELECT nullif(current_setting('app.uid', true), '')::uuid $$;
     """)
     op.execute("""
-        CREATE OR REPLACE FUNCTION public.app_role() RETURNS text LANGUAGE sql STABLE AS
+        CREATE OR REPLACE FUNCTION public.app_role() RETURNS text LANGUAGE sql STABLE SET search_path = public, pg_temp AS
         $$ SELECT coalesce(current_setting('app.role', true), '') $$;
     """)
 
