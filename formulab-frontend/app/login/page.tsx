@@ -20,7 +20,10 @@ export default function LoginPage() {
       const { data } = await api.post("/auth/login", { email, password });
       storeSession(data.access_token, data.refresh_token, data.user);
       // Los estudiantes que aún no leen la guía parten por ella.
-      router.replace(data.user.role === "student" && !data.user.guide_completed ? "/guia" : "/dashboard");
+      router.replace(
+        data.user.must_change_password ? "/cambiar-clave"
+          : data.user.role === "student" && !data.user.guide_completed ? "/guia" : "/dashboard",
+      );
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
       setError(msg || "Credenciales inválidas");

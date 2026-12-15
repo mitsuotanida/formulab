@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from jose import jwt, JWTError
 from sqlalchemy.orm import Session
 from app.config import settings
+from app.database import set_rls_context
 from app.models.user import User, RefreshToken
 from app.utils.security import hash_password, verify_password
 
@@ -106,10 +107,26 @@ def get_current_user(db: Session, token: str) -> User:
     except JWTError:
         raise ValueError("Token inválido o expirado")
 
+    # RLS: primero solo se puede leer la propia fila; al conocer el rol se fija el contexto definitivo.
+    set_rls_context(db, user_id, "user")
     user = db.query(User).filter(User.id == uuid.UUID(user_id)).first()
     if not user:
         raise ValueError("Usuario no encontrado")
+    set_rls_context(db, user.id, user.role)
     return user
+
+
+def change_password(db: Session, user: User, current_password: str, new_password: str) -> None:
+    """Cambio de clave interno (sin correo). Exige la clave actual; la provisoria deja de exigir cambio."""
+    if not verify_password(current_password, user.password_hash):
+        raise ValueError("La contraseña actual no es correcta")
+    if len(new_password) < 8:
+        raise ValueError("La nueva contraseña debe tener al menos 8 caracteres")
+    if new_password == current_password:
+        raise ValueError("La nueva contraseña debe ser distinta de la actual")
+    user.password_hash = hash_password(new_password)
+    user.must_change_password = False
+    db.commit()
 
 
 def verify_email_token(db: Session, token: str) -> User:

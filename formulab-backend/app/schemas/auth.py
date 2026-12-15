@@ -28,6 +28,11 @@ class ResetPasswordRequest(BaseModel):
     new_password: str
 
 
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str
+
+
 class MessageResponse(BaseModel):
     message: str
 
@@ -43,6 +48,7 @@ class UserBasic(BaseModel):
     streak: int
     is_verified: bool = True
     guide_completed: bool = False
+    must_change_password: bool = False
     research_consent: bool = False
 
     class Config:

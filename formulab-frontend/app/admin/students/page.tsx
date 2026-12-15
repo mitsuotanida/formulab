@@ -22,6 +22,15 @@ export default function AdminStudentsPage() {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
+  const [reset, setReset] = useState<{ name: string; email: string; temp: string } | null>(null);
+
+  async function resetPassword(s: Row) {
+    if (!confirm(`¿Restablecer la contraseña de ${s.name}? Se generará una clave provisoria y deberá cambiarla al ingresar.`)) return;
+    try {
+      const { data } = await api.post(`/admin/students/${s.id}/reset-password`, {});
+      setReset({ name: s.name, email: s.email, temp: data.temporary_password });
+    } catch { alert("No se pudo restablecer la contraseña"); }
+  }
 
   useEffect(() => { api.get("/admin/students/overview").then((r) => setRows(r.data)).finally(() => setLoading(false)); }, []);
   const filtered = rows.filter((r) => (r.name + r.email).toLowerCase().includes(q.toLowerCase()));
@@ -62,12 +71,22 @@ export default function AdminStudentsPage() {
                   <td className="px-4 py-3 font-mono">{s.active_days}{s.days_hit_daily_limit > 0 && <span title="Días que llegó al límite diario" className="text-accent-warn"> ⏳{s.days_hit_daily_limit}</span>}</td>
                   <td className="px-4 py-3 font-mono">{s.total_hints_used}</td>
                   <td className="px-4 py-3 text-xs text-foreground-muted">{s.top_errors.map((e) => e.code).join(", ") || "—"}</td>
-                  <td className="px-4 py-3"><Link href={`/admin/students/${s.id}`} className="text-primary text-xs hover:text-primary-light whitespace-nowrap">Ver detalle →</Link></td>
+                  <td className="px-4 py-3 whitespace-nowrap"><Link href={`/admin/students/${s.id}`} className="text-primary text-xs hover:text-primary-light">Ver detalle →</Link><button onClick={() => resetPassword(s)} className="ml-3 text-xs text-accent-warn hover:underline">Restablecer clave</button></td>
                 </tr>
               ))}
           </tbody>
         </table>
       </div>
+      {reset && (
+        <div className="card border-accent-warn/40 space-y-2">
+          <p className="font-semibold">Clave provisoria de {reset.name}</p>
+          <p className="text-sm text-foreground-muted">{reset.email}</p>
+          <p className="text-2xl font-mono bg-surface-2 rounded-lg px-4 py-2 inline-block select-all">{reset.temp}</p>
+          <p className="text-xs text-foreground-muted">Se muestra solo ahora. Entrégasela al estudiante: deberá cambiarla en su próximo ingreso.</p>
+          <button onClick={() => setReset(null)} className="btn-secondary text-sm">Listo, ya la copié</button>
+        </div>
+      )}
+
       <p className="text-xs text-foreground-muted">“Mejora” = diferencia promedio entre el mejor puntaje y el primer intento en ejercicios con 2+ envíos. ⏳ = días en que llegó al límite diario de intervenciones.</p>
     </div>
   );

@@ -5,10 +5,13 @@ import uuid
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Las pruebas usan una base de datos APARTE (nunca la de desarrollo).
-TEST_DB = os.environ.get("TEST_DATABASE_URL")
+TEST_DB = os.environ.get("TEST_DATABASE_URL")          # conexión del DUEÑO (migraciones, seeds, preparación de datos)
 if not TEST_DB:
     raise RuntimeError("Define TEST_DATABASE_URL (p. ej. postgresql://postgres@localhost:5432/formulab_test)")
-os.environ["DATABASE_URL"] = TEST_DB
+# Opcional: TEST_APP_DATABASE_URL = conexión con el rol formulab_app (sujeto a RLS). Con ella, TODA la API de las
+# pruebas corre bajo las políticas de seguridad de la base, como en producción.
+os.environ["DATABASE_URL"] = os.environ.get("TEST_APP_DATABASE_URL") or TEST_DB
+os.environ["OWNER_DATABASE_URL"] = TEST_DB
 os.environ.setdefault("ANTHROPIC_API_KEY", "test")
 os.environ.setdefault("SECRET_KEY", "test-secret")
 os.environ.setdefault("REFRESH_SECRET_KEY", "test-refresh-secret")
@@ -17,7 +20,7 @@ import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app.main import app  # noqa: E402
-from app.database import SessionLocal  # noqa: E402
+from app.database import SessionOwner  # noqa: E402
 from app.services import ai_service  # noqa: E402
 from app.models.exercise import Exercise  # noqa: E402
 
@@ -81,7 +84,7 @@ def teacher(client):
 
 @pytest.fixture()
 def exercises():
-    db = SessionLocal()
+    db = SessionOwner()
     try:
         rows = db.query(Exercise).filter(Exercise.is_active == True, Exercise.order_index.between(1, 30)).order_by(Exercise.order_index).all()  # noqa: E712
         return {

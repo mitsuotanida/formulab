@@ -201,14 +201,14 @@ def test_guide_completion_flag(client, student):
 # ---------------- serverless (Vercel) ----------------
 def test_stale_pending_submission_expires_and_frees_quota(client, student, exercises, fake_ai, monkeypatch):
     from datetime import datetime, timedelta, timezone
-    from app.database import SessionLocal
+    from app.database import SessionOwner
     from app.models.submission import Submission
     from app.services import submission_service
     monkeypatch.setattr(submission_service, "evaluate_submission", lambda sid: None)    # la función "se cortó"
     r = submit(client, student, exercises["easy"][0])
     sid = r.json()["submission_id"]
     assert client.get(f"{API}/submissions/quota", headers=student["headers"]).json()["remaining"] == 4
-    db = SessionLocal()
+    db = SessionOwner()
     sub = db.query(Submission).filter(Submission.id == sid).first()
     sub.created_at = datetime.now(timezone.utc) - timedelta(seconds=400)
     db.commit()

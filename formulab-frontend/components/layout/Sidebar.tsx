@@ -21,6 +21,7 @@ const ADMIN_ITEMS = [
   { href: "/admin", label: "Panel Admin", icon: "🛠️" },
   { href: "/admin/exercises", label: "Gestionar ejercicios", icon: "📋" },
   { href: "/admin/students", label: "Estudiantes", icon: "👥" },
+  { href: "/admin/import", label: "Importar nómina", icon: "📥" },
   { href: "/admin/analytics", label: "Analítica RA", icon: "📊" },
   { href: "/admin/research", label: "Investigación", icon: "🔬" },
 ];

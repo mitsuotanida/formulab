@@ -129,6 +129,29 @@ Sin Render ni Railway. Son **dos proyectos de Vercel** del mismo repositorio.
 
 Verificación: abre `https://<tu-api>.vercel.app/health` (debe responder `{"status":"ok"}`) y luego entra al frontend.
 
+## 4b. Seguridad por estudiante (RLS) y rol de la base de datos
+
+La migración **0006** activa Row Level Security real: la API ya **no** se conecta como dueño de la base (`postgres`), sino con un rol sin privilegios especiales, `formulab_app`. Cada transacción declara quién es (estudiante, docente o sistema) y la base solo entrega las filas que le corresponden: cada estudiante ve únicamente sus envíos, su progreso y su perfil; el docente ve todo; el ranking solo muestra apodos, XP, nivel y racha.
+
+Pasos en Supabase (una sola vez, después de correr `alembic upgrade head` con la cadena del dueño):
+1. En **SQL Editor** ejecuta, con una contraseña larga y aleatoria que tú elijas:
+   ```sql
+   alter role formulab_app with password '<CONTRASEÑA-LARGA>';
+   ```
+2. Arma la cadena de la API con ese rol. Con el pooler de transacciones el usuario lleva el id del proyecto:
+   `postgresql://formulab_app.<project-ref>:<CONTRASEÑA-LARGA>@<host-del-pooler>:6543/postgres`
+3. Esa cadena es la `DATABASE_URL` del proyecto Vercel de la **API**. Las migraciones y el seed siguen usando la cadena del dueño (`postgres`, Session pooler 5432), tanto en tu equipo como en el workflow de GitHub.
+4. Las pruebas pueden correr con el rol de RLS: `TEST_DATABASE_URL` (dueño) + `TEST_APP_DATABASE_URL` (rol `formulab_app`).
+
+Límites honestos: las políticas confían en lo que la API declara en cada transacción (no hay Supabase Auth), de modo que protegen contra errores de filtros en el código, contra consultas directas por la API pública de Supabase (bloqueadas) y contra escalamientos (el rol no puede cambiar `role` ni `email`). No protegen si alguien controla el código del backend. La tabla de ejercicios es legible para todos los roles (incluye la pauta); los esquemas de la API la ocultan.
+
+## 4c. Nómina de estudiantes y claves (sin correo)
+
+- **Importar:** menú *Importar nómina* (profesor) → CSV con `correo` y `rut` (opcional `nombre`, `apellidos`). Primero "Revisar sin crear" y luego "Crear cuentas".
+- **Clave provisoria:** el RUT completo sin puntos ni guion (p. ej. `123456785`). El RUT se valida (dígito verificador) y **no se guarda**. En el primer ingreso se exige cambiar la clave.
+- **Olvidos:** *Estudiantes → Restablecer clave* genera una provisoria nueva (se muestra una sola vez) y exige cambiarla.
+- Las cuentas importadas quedan verificadas; no dependen de correos.
+
 ## 5. Estructura del proyecto
 
 ```

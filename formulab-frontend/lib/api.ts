@@ -14,6 +14,12 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   async (err) => {
+    // Clave provisoria: hasta cambiarla solo se puede usar la pantalla de cambio de clave.
+    if (err.response?.status === 403 && err.response?.data?.detail?.code === "password_change_required"
+        && typeof window !== "undefined" && !window.location.pathname.startsWith("/cambiar-clave")) {
+      window.location.href = "/cambiar-clave";
+      return Promise.reject(err);
+    }
     if (err.response?.status === 401) {
       const refresh = Cookies.get("refresh_token");
       if (refresh) {

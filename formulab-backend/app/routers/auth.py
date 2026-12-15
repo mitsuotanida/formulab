@@ -1,8 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks, Query
 from sqlalchemy.orm import Session
-from app.database import get_db
+from app.database import get_db, get_auth_db
+from app.middleware.auth_middleware import get_user
+from app.models.user import User
 from app.schemas.auth import (
-    RegisterRequest, LoginRequest, TokenResponse, RefreshRequest,
+    ChangePasswordRequest, RegisterRequest, LoginRequest, TokenResponse, RefreshRequest,
     ForgotPasswordRequest, ResetPasswordRequest, MessageResponse, UserBasic,
 )
 from app.services import auth_service
@@ -18,11 +20,12 @@ def _user_basic(user) -> UserBasic:
         email=user.email, role=user.role, xp=user.xp, level=user.level,
         streak=user.streak, is_verified=user.is_verified,
         guide_completed=user.guide_completed_at is not None, research_consent=user.research_consent,
+        must_change_password=bool(user.must_change_password),
     )
 
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
-def register(body: RegisterRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+def register(body: RegisterRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_auth_db)):
     try:
         user = auth_service.register_user(db, body.email, body.name, body.password, body.nickname, body.research_consent)
     except ValueError as e:
@@ -37,7 +40,7 @@ def register(body: RegisterRequest, background_tasks: BackgroundTasks, db: Sessi
 
 
 @router.post("/login", response_model=TokenResponse)
-def login(body: LoginRequest, db: Session = Depends(get_db)):
+def login(body: LoginRequest, db: Session = Depends(get_auth_db)):
     try:
         user, access_token, refresh_token = auth_service.login_user(db, body.email, body.password)
     except ValueError as e:
@@ -46,7 +49,7 @@ def login(body: LoginRequest, db: Session = Depends(get_db)):
 
 
 @router.post("/refresh", response_model=TokenResponse)
-def refresh(body: RefreshRequest, db: Session = Depends(get_db)):
+def refresh(body: RefreshRequest, db: Session = Depends(get_auth_db)):
     try:
         access_token, new_refresh = auth_service.refresh_access_token(db, body.refresh_token)
         from jose import jwt as jose_jwt
@@ -61,14 +64,14 @@ def refresh(body: RefreshRequest, db: Session = Depends(get_db)):
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
-def logout(body: RefreshRequest, db: Session = Depends(get_db)):
+def logout(body: RefreshRequest, db: Session = Depends(get_auth_db)):
     auth_service.logout_user(db, body.refresh_token)
 
 
 # ── Email verification ──────────────────────────────────────────────────────
 
 @router.get("/verify-email", response_model=MessageResponse)
-def verify_email(token: str = Query(...), db: Session = Depends(get_db)):
+def verify_email(token: str = Query(...), db: Session = Depends(get_auth_db)):
     try:
         auth_service.verify_email_token(db, token)
     except ValueError as e:
@@ -77,7 +80,7 @@ def verify_email(token: str = Query(...), db: Session = Depends(get_db)):
 
 
 @router.post("/resend-verification", response_model=MessageResponse, status_code=202)
-def resend_verification(body: ForgotPasswordRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+def resend_verification(body: ForgotPasswordRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_auth_db)):
     result = auth_service.resend_verification_email(db, body.email)
     if result:
         from app.models.user import User
@@ -89,7 +92,7 @@ def resend_verification(body: ForgotPasswordRequest, background_tasks: Backgroun
 # ── Password reset ──────────────────────────────────────────────────────────
 
 @router.post("/forgot-password", response_model=MessageResponse, status_code=202)
-def forgot_password(body: ForgotPasswordRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+def forgot_password(body: ForgotPasswordRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_auth_db)):
     result = auth_service.request_password_reset(db, body.email)
     if result:
         token, name = result
@@ -98,9 +101,20 @@ def forgot_password(body: ForgotPasswordRequest, background_tasks: BackgroundTas
 
 
 @router.post("/reset-password", response_model=MessageResponse)
-def reset_password(body: ResetPasswordRequest, db: Session = Depends(get_db)):
+def reset_password(body: ResetPasswordRequest, db: Session = Depends(get_auth_db)):
     try:
         auth_service.reset_password(db, body.token, body.new_password)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return MessageResponse(message="Contraseña restablecida exitosamente. Puedes iniciar sesión.")
+
+
+# ── Cambio de contraseña (interno, sin correo) ──────────────────────────────
+
+@router.post("/change-password", response_model=MessageResponse)
+def change_password(body: ChangePasswordRequest, user: User = Depends(get_user), db: Session = Depends(get_db)):
+    try:
+        auth_service.change_password(db, user, body.current_password, body.new_password)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return MessageResponse(message="Contraseña actualizada")

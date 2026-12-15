@@ -1,7 +1,7 @@
 """Evaluación de un envío: IA + puntaje + XP + racha + insignias + seguimiento de RA."""
 import uuid
 from sqlalchemy.orm import Session
-from app.database import SessionLocal
+from app.database import SessionLocal, set_rls_context
 from app.models.user import User
 from app.models.submission import Submission
 from app.models.exercise import Exercise
@@ -29,6 +29,7 @@ def previous_completed(db: Session, sub: Submission) -> list[Submission]:
 def _fail(submission_id: uuid.UUID, message: str) -> None:
     db = SessionLocal()
     try:
+        set_rls_context(db, None, "system")
         sub = db.query(Submission).filter(Submission.id == submission_id).first()
         if sub:
             empty = {"score": 0, "max": 0, "comment": ""}
@@ -47,6 +48,7 @@ def _fail(submission_id: uuid.UUID, message: str) -> None:
 def evaluate_submission(submission_id: uuid.UUID) -> None:
     db = SessionLocal()
     try:
+        set_rls_context(db, None, "system")      # tarea interna: puede actualizar puntaje, XP e insignias del envío
         sub = db.query(Submission).filter(Submission.id == submission_id).first()
         if not sub:
             return

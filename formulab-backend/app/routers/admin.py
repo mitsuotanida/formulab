@@ -107,3 +107,55 @@ def export_students_research(
 ):
     from app.services.export_service import export_students_research_csv
     return _csv_response(export_students_research_csv(db, anonymize, consent_only), "formulab_dataset_estudiantes.csv")
+
+
+# ---------------------------------------------------------------------------
+# Nómina de estudiantes y claves (gestión interna, sin correo)
+# ---------------------------------------------------------------------------
+from fastapi import UploadFile, File
+from pydantic import BaseModel
+from typing import Optional
+from app.models.user import RefreshToken
+from app.services import roster_service
+from app.utils.security import hash_password
+
+
+@router.post("/students/import")
+def import_students(
+    file: UploadFile = File(...), dry_run: bool = Query(False),
+    _: User = Depends(require_teacher), db: Session = Depends(get_db),
+):
+    """Crea cuentas desde un CSV (columnas: email/correo, rut; opcional: nombre, apellidos).
+
+    La clave provisoria es el RUT completo sin puntos ni guion y el estudiante debe cambiarla al primer ingreso.
+    El RUT no se guarda. Con dry_run=true solo valida y muestra qué se crearía.
+    """
+    try:
+        rows = roster_service.parse_roster(file.file.read())
+        return roster_service.import_students(db, rows, dry_run=dry_run)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+class ResetPasswordBody(BaseModel):
+    temporary_password: Optional[str] = None
+
+
+@router.post("/students/{user_id}/reset-password")
+def reset_student_password(
+    user_id: _uuid.UUID, body: ResetPasswordBody = ResetPasswordBody(),
+    _: User = Depends(require_teacher), db: Session = Depends(get_db),
+):
+    """Restablece la clave de un estudiante a una provisoria (la muestra UNA vez) y le exige cambiarla."""
+    student = db.query(User).filter(User.id == user_id, User.role == "student").first()
+    if not student:
+        raise HTTPException(404, "Estudiante no encontrado")
+    temp = body.temporary_password or roster_service.generate_temporary_password()
+    if len(temp) < 8:
+        raise HTTPException(400, "La clave provisoria debe tener al menos 8 caracteres")
+    student.password_hash = hash_password(temp)
+    student.must_change_password = True
+    db.query(RefreshToken).filter(RefreshToken.user_id == student.id).update({"revoked": True})
+    db.commit()
+    return {"user_id": str(student.id), "email": student.email, "temporary_password": temp,
+            "message": "Entrégala al estudiante: deberá cambiarla en su próximo ingreso."}

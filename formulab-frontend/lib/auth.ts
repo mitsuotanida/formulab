@@ -11,6 +11,7 @@ export interface User {
   streak: number;
   is_verified: boolean;
   guide_completed?: boolean;
+  must_change_password?: boolean;
   research_consent?: boolean;
 }
 

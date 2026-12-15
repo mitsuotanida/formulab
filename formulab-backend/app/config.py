@@ -4,6 +4,7 @@ from typing import List
 
 class Settings(BaseSettings):
     database_url: str
+    owner_database_url: str = ""               # opcional: conexión del dueño (migraciones, seeds, pruebas); la API usa database_url con un rol sujeto a RLS
     anthropic_api_key: str
     secret_key: str
     refresh_secret_key: str

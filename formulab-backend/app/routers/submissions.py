@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
 from sqlalchemy.orm import Session
 from app.config import settings
-from app.database import get_db
+from app.database import get_db, system_context
 from app.middleware.auth_middleware import get_user
 from app.models.user import User
 from app.models.submission import Submission
@@ -56,15 +56,21 @@ def _expire_if_stale(db: Session, sub: Submission) -> None:
     if sub.evaluation_status != "pending" or not sub.created_at:
         return
     age = (datetime.now(timezone.utc) - sub.created_at).total_seconds()
-    if age > STALE_PENDING_SECONDS:
-        sub.evaluation_status = "error"
-        sub.feedback = {
-            "overall": "La evaluación tardó demasiado y se canceló. Esta vez NO se descontó de tus intervenciones diarias: intenta nuevamente.",
-            "variables": {"score": 0, "max": 25, "comment": ""}, "objective": {"score": 0, "max": 25, "comment": ""},
-            "constraints": {"score": 0, "max": 40, "comment": ""}, "classification": {"score": 0, "max": 10, "comment": ""}, "hints": [],
-        }
-        sub.ai_meta = {"error": "timeout"}
-        db.commit()
+    if age <= STALE_PENDING_SECONDS:
+        return
+    empty = {"score": 0, "comment": ""}
+    with system_context(db):          # el estudiante no puede modificar envíos; esta corrección es interna
+        row = db.query(Submission).filter(Submission.id == sub.id).first()
+        if row and row.evaluation_status == "pending":
+            row.evaluation_status = "error"
+            row.feedback = {
+                "overall": "La evaluación tardó demasiado y se canceló. Esta vez NO se descontó de tus intervenciones diarias: intenta nuevamente.",
+                "variables": {**empty, "max": 25}, "objective": {**empty, "max": 25},
+                "constraints": {**empty, "max": 40}, "classification": {**empty, "max": 10}, "hints": [],
+            }
+            row.ai_meta = {"error": "timeout"}
+            db.commit()
+            db.refresh(sub)
 
 
 @router.get("/quota", response_model=QuotaOut)

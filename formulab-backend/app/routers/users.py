@@ -1,7 +1,7 @@
 import uuid
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
-from sqlalchemy import func, desc
+from sqlalchemy import func, desc, text
 from app.database import get_db
 from app.middleware.auth_middleware import get_user, require_teacher
 from app.models.user import User
@@ -34,7 +34,11 @@ def update_me(body: UserUpdate, user: User = Depends(get_user), db: Session = De
     if body.nickname is not None:
         user.nickname = body.nickname.strip() or None
     if body.password:
+        if len(body.password) < 8:
+            from fastapi import HTTPException
+            raise HTTPException(400, "La contraseña debe tener al menos 8 caracteres")
         user.password_hash = hash_password(body.password)
+        user.must_change_password = False
     db.commit()
     db.refresh(user)
     return UserOut.model_validate(user)
@@ -67,36 +71,30 @@ def leaderboard(
     db: Session = Depends(get_db),
     _: User = Depends(get_user),
 ):
-    from datetime import datetime, timedelta
-
-    query = db.query(
-        User,
-        func.count(Submission.id).filter(Submission.score >= 70).label("exercises_completed"),
-    ).outerjoin(Submission, Submission.user_id == User.id)
-
-    if period == "weekly":
-        week_ago = datetime.utcnow() - timedelta(days=7)
-        query = query.filter(Submission.created_at >= week_ago)
-
-    query = query.filter(User.role == "student").group_by(User.id).order_by(desc(User.xp))
-
-    total = query.count()
-    rows = query.offset((page - 1) * per_page).limit(per_page).all()
-
-    entries = []
-    for rank, (u, completed) in enumerate(rows, start=(page - 1) * per_page + 1):
-        entries.append(LeaderboardEntry(
-            rank=rank, user_id=u.id, name=u.name, nickname=u.nickname, xp=u.xp, level=u.level,
-            level_name=get_level_name(u.level), streak=u.streak, exercises_completed=completed or 0,
-        ))
-
+    """Ranking. Lee la vista leaderboard_view, que solo expone apodo (o un alias), XP, nivel y racha:
+    ni nombre real ni correo de los compañeros."""
+    where = "WHERE subs_week > 0" if period == "weekly" else ""
+    done = "completed_week" if period == "weekly" else "completed_all"
+    total = db.execute(text(f"SELECT count(*) FROM leaderboard_view {where}")).scalar() or 0
+    rows = db.execute(
+        text(f"SELECT user_id, display_name, xp, level, streak, {done} AS completed FROM leaderboard_view {where} "
+             "ORDER BY xp DESC, display_name LIMIT :lim OFFSET :off"),
+        {"lim": per_page, "off": (page - 1) * per_page},
+    ).all()
+    entries = [
+        LeaderboardEntry(
+            rank=rank, user_id=r.user_id, name=r.display_name, nickname=r.display_name, xp=r.xp, level=r.level,
+            level_name=get_level_name(r.level), streak=r.streak, exercises_completed=r.completed or 0,
+        )
+        for rank, r in enumerate(rows, start=(page - 1) * per_page + 1)
+    ]
     return LeaderboardResponse(data=entries, total=total, page=page, per_page=per_page)
 
 
 @router.get("/progress-stats", response_model=ProgressStats)
 def progress_stats(user: User = Depends(get_user), db: Session = Depends(get_db)):
-    students = db.query(User).filter(User.role == "student").all()
-    xp_list = sorted(u.xp for u in students)
+    # class_xp_view expone solo los valores de XP del curso (sin identificar a nadie).
+    xp_list = sorted(x for (x,) in db.execute(text("SELECT xp FROM class_xp_view")).all())
     n = len(xp_list)
 
     def pct(data: list, p: float) -> float:

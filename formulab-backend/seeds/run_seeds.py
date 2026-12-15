@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from app.config import settings
-from app.database import SessionLocal
+from app.database import SessionOwner
 from app.models.user import User
 from app.utils.security import hash_password
 from seeds.seed_badges import seed_badges
@@ -14,7 +14,7 @@ from seeds.seed_exercises import seed_exercises
 
 
 def run():
-    db = SessionLocal()
+    db = SessionOwner()
     try:
         teacher = db.query(User).filter(User.email == settings.teacher_email).first()
         if not teacher:
