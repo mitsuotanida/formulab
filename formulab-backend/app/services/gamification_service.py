@@ -5,7 +5,6 @@ from app.models.badge import Badge, UserBadge
 from app.models.submission import Submission
 
 BASE_XP = {"easy": 50, "medium": 100, "hard": 200}
-HINT_XP_COST = 15
 STREAK_BONUS_PER_DAY = 10
 MAX_STREAK_BONUS_DAYS = 5
 PERFECT_SCORE_BONUS = 50
@@ -46,7 +45,7 @@ def calculate_xp(
     """XP de un envío. Solo se premia MEJORAR: repetir un puntaje ya logrado no entrega XP (anti-farming).
 
     - XP por mejora = base(dificultad) x (puntaje nuevo - mejor puntaje previo) / 100
-    - Pistas: -15 XP por cada pista nueva usada respecto de envíos anteriores del mismo ejercicio
+    - Pistas: no restan XP; solo se cuentan (hints_used) para mostrar y analizar
     - Bonus perfecto (+50): solo la primera vez que se logra 100 en el ejercicio
     - Bonus primer envío (+25): una única vez en la vida
     - Bonus de racha (+10 por día de racha, máx. 5 días): una vez al día
@@ -54,8 +53,8 @@ def calculate_xp(
     base = BASE_XP.get(difficulty, 50)
     gain = max(0, score - prev_best)
     score_xp = round(base * gain / 100)
-    hint_pen = HINT_XP_COST * max(0, hints_used - prev_hints)
-    improvement = max(0, score_xp - hint_pen)
+    hint_pen = 0  # las pistas ya no penalizan XP; se mantiene la clave por compatibilidad con envíos antiguos
+    improvement = score_xp
     perfect = PERFECT_SCORE_BONUS if (score == 100 and prev_best < 100) else 0
     first = FIRST_SUBMISSION_BONUS if is_first_ever else 0
     streak_bonus = min(streak, MAX_STREAK_BONUS_DAYS) * STREAK_BONUS_PER_DAY if first_of_day else 0

@@ -23,7 +23,29 @@ export default function ResearchPage() {
   const [consent, setConsent] = useState(true);
   const [text, setText] = useState(false);
 
-  useEffect(() => { api.get("/admin/research/summary").then((r) => setS(r.data)); }, []);
+  const [error, setError] = useState<string | null>(null);
+
+  function load() {
+    setError(null);
+    api.get("/admin/research/summary", { timeout: 45000 })
+      .then((r) => setS(r.data))
+      .catch((e) => {
+        const status = e?.response?.status;
+        const detail = e?.response?.data?.detail;
+        const msg = typeof detail === "string" ? detail : detail ? JSON.stringify(detail) : e?.message || "Error desconocido";
+        setError(status ? `Error ${status}: ${msg}` : msg);
+      });
+  }
+  useEffect(() => { load(); }, []);
+
+  if (error) return (
+    <div className="card max-w-xl space-y-3">
+      <h1 className="text-lg font-bold">No se pudo cargar el panel de investigación</h1>
+      <p className="text-sm text-accent-warn font-mono break-words">{error}</p>
+      <p className="text-xs text-foreground-muted">Si dice «Error 401», tu sesión caducó: cierra sesión y vuelve a entrar.</p>
+      <button className="btn-primary text-sm" onClick={load}>Reintentar</button>
+    </div>
+  );
   if (!s) return <div className="animate-pulse text-foreground-muted">Cargando…</div>;
   const k = s.kpis;
   const qs = `anonymize=${anon}&consent_only=${consent}`;

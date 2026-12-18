@@ -120,11 +120,13 @@ def test_xp_partial_then_improvement(client, student, exercises, fake_ai):
     assert s2["xp_breakdown"]["perfect_bonus"] == 50 and s2["xp_breakdown"]["streak_bonus"] == 0
 
 
-def test_hint_penalty_only_for_new_hints(client, student, exercises, fake_ai):
-    ex = exercises["medium"][0] if False else exercises["easy"][2]
+def test_hints_do_not_cost_xp_but_are_counted(client, student, exercises, fake_ai):
+    ex = exercises["easy"][2]
     fake_ai.score = 100
     s = client.get(f"{API}/submissions/{submit(client, student, ex, hints=2).json()['submission_id']}", headers=student["headers"]).json()
-    assert s["xp_breakdown"]["hint_penalty"] == 30
+    assert s["xp_breakdown"]["hint_penalty"] == 0
+    assert s["xp_breakdown"]["score_xp"] == 50           # base fácil, sin descuento por pistas
+    assert s["hints_used"] == 2
 
 
 # ---------------- IA: parseo y prompt ----------------

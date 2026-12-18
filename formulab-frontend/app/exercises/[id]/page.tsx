@@ -212,7 +212,12 @@ export default function ExercisePage() {
 
       {exercise.hints_count > 0 && (
         <div className="card">
-          <h3 className="text-sm font-semibold mb-3 text-foreground-muted uppercase tracking-wider">Pistas (−15 XP cada una)</h3>
+          <div className="flex items-center justify-between mb-3 gap-3 flex-wrap">
+            <h3 className="text-sm font-semibold text-foreground-muted uppercase tracking-wider">Pistas (no restan XP)</h3>
+            <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-accent-warn/10 text-accent-warn border border-accent-warn/20" aria-live="polite">
+              💡 Pistas pedidas: {hintsUsed} de {exercise.hints_count}
+            </span>
+          </div>
           <div className="space-y-3">
             {revealedHints.map((h) => <div key={h.order} className="bg-accent-warn/10 border border-accent-warn/20 rounded-lg px-4 py-3 text-sm"><span className="text-accent-warn font-medium">Pista {h.order}:</span> {h.text}</div>)}
             {[...Array(exercise.hints_count)].map((_, i) => {

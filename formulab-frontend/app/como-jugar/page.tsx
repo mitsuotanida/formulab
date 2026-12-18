@@ -93,7 +93,7 @@ export default function ComoJugarPage() {
         <Table head={["Bonus / descuento", "Regla"]} rows={[
           ["🎬 Primer envío", "+25 XP, una única vez."],
           ["🔥 Racha", "+10 XP por cada día seguido practicando (hasta +50), una vez al día, en tu primer envío del día."],
-          ["💡 Pistas", "−15 XP por cada pista que revelas (se descuenta de lo que ganes en ese envío)."],
+          ["💡 Pistas", "Pedir pistas no te quita XP. Solo se lleva la cuenta de cuántas has usado en cada ejercicio."],
           ["🏆 Perfecto", "+50 XP la primera vez que llegas a 100 puntos en un ejercicio."],
         ]} />
         <p className="text-sm text-foreground-muted">Ejemplo: en un ejercicio Básico sacas 60 y luego 100. Primer envío: 50 × 60/100 = 30 XP. Segundo: 50 × 40/100 = 20 XP + 50 de bonus perfecto.</p>
