@@ -12,6 +12,7 @@ def _normalize_db_url(url: str) -> str:
     several schemes. This app uses sync SQLAlchemy + psycopg2, so rewrite any async
     or legacy scheme to the plain `postgresql://` form that defaults to psycopg2.
     """
+    url = url.lstrip("\ufeff").strip()  # un .env guardado como UTF-8 con BOM deja un \ufeff invisible al inicio
     if url.startswith("postgres://"):
         url = "postgresql://" + url[len("postgres://"):]
     if url.startswith("postgresql+asyncpg://"):
