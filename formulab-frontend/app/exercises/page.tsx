@@ -20,12 +20,23 @@ export default function ExercisesPage() {
   const [tiers, setTiers] = useState<TierStatus[]>([]);
   const [quota, setQuota] = useState<Quota | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  function load() {
+    setLoading(true); setError(null);
+    Promise.all([api.get("/exercises?per_page=100"), api.get("/exercises/progress"), api.get("/submissions/quota")])
+      .then(([e, p, q]) => { setExercises(e.data.data); setTiers(p.data.tiers); setQuota(q.data); })
+      .catch((e) => {
+        const status = e?.response?.status; const detail = e?.response?.data?.detail;
+        const msg = typeof detail === "string" ? detail : e?.message || "Error desconocido";
+        setError(status ? `Error ${status}: ${msg}` : msg);
+      })
+      .finally(() => setLoading(false));
+  }
 
   useEffect(() => {
     if (user?.role === "student" && !user.guide_completed) { router.replace("/guia"); return; }
-    Promise.all([api.get("/exercises?per_page=100"), api.get("/exercises/progress"), api.get("/submissions/quota")])
-      .then(([e, p, q]) => { setExercises(e.data.data); setTiers(p.data.tiers); setQuota(q.data); })
-      .finally(() => setLoading(false));
+    load();
   }, []);
 
   return (
@@ -45,6 +56,12 @@ export default function ExercisesPage() {
 
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">{[...Array(6)].map((_, i) => <div key={i} className="card h-36 animate-pulse bg-surface-2" />)}</div>
+      ) : error ? (
+        <div className="card max-w-xl space-y-3">
+          <p className="font-semibold">No se pudieron cargar los ejercicios</p>
+          <p className="text-sm text-accent-warn font-mono break-words">{error}</p>
+          <button className="btn-primary text-sm" onClick={load}>Reintentar</button>
+        </div>
       ) : tiers.map((tier) => {
         const list = exercises.filter((e) => e.difficulty === tier.key);
         const path = list.filter((e) => (e.order_index ?? 0) <= 30 && (e.order_index ?? 0) > 0);
