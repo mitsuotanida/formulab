@@ -5,7 +5,7 @@ from app.database import get_db
 from app.models.user import User
 from app.services.auth_service import get_current_user
 
-bearer = HTTPBearer()
+bearer = HTTPBearer(auto_error=False)  # sin token → 401 (no 403), para que el frontend renueve la sesión
 
 # Mientras la clave sea provisoria solo se permite cambiarla (o ver el propio perfil / cerrar sesión).
 _ALLOWED_WHILE_PROVISIONAL = ("/auth/change-password", "/users/me", "/auth/logout")
@@ -13,9 +13,11 @@ _ALLOWED_WHILE_PROVISIONAL = ("/auth/change-password", "/users/me", "/auth/logou
 
 def get_user(
     request: Request,
-    credentials: HTTPAuthorizationCredentials = Depends(bearer),
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
     db: Session = Depends(get_db),
 ) -> User:
+    if credentials is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authenticated")
     try:
         user = get_current_user(db, credentials.credentials)
     except ValueError as e:

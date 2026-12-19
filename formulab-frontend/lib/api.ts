@@ -21,7 +21,10 @@ api.interceptors.response.use(
       return Promise.reject(err);
     }
     const isAuthCall = typeof err.config?.url === "string" && err.config.url.includes("/auth/");
-    if (err.response?.status === 401 && !isAuthCall && !err.config?._retried) {
+    // Sin token (cookie vencida) FastAPI responde 403 "Not authenticated": se trata igual que un 401.
+    const notAuthenticated = err.response?.status === 401
+      || (err.response?.status === 403 && err.response?.data?.detail === "Not authenticated");
+    if (notAuthenticated && !isAuthCall && !err.config?._retried) {
       const refresh = Cookies.get("refresh_token");
       if (refresh) {
         err.config._retried = true;
